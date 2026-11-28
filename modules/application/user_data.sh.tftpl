@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euxo pipefail
+
+dnf update -y
+dnf install -y python3
+
+mkdir -p /opt/flaskapp
+python3 -m venv /opt/flaskapp/venv
+
+/opt/flaskapp/venv/bin/pip install flask
+
+echo '${app_source_base64}' | base64 -d > /opt/flaskapp/app.py
+
+chown -R ec2-user:ec2-user /opt/flaskapp
+
+cat > /etc/systemd/system/flaskapp.service <<EOF
+[Unit]
+Description=Flask HA Application
+After=network.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/opt/flaskapp
+Environment=APP_REGION=${region_name}
+ExecStart=/opt/flaskapp/venv/bin/python /opt/flaskapp/app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable flaskapp
+systemctl start flaskapp

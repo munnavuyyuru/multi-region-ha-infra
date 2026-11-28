@@ -39,3 +39,28 @@ output "dr_private_subnets" {
 output "dr_nat_gateway" {
   value = module.dr_network.nat_gateway_id
 }
+
+
+output "primary_alb_dns_name" {
+  value = module.primary_application.alb_dns_name
+}
+
+output "primary_target_group_arn" {
+  value = module.primary_application.target_group_arn
+}
+
+output "primary_autoscaling_group" {
+  value = module.primary_application.autoscaling_group_name
+}
+
+output "dr_alb_dns_name" {
+  value = module.dr_application.alb_dns_name
+}
+
+output "dr_target_group_arn" {
+  value = module.dr_application.target_group_arn
+}
+
+output "dr_autoscaling_group" {
+  value = module.dr_application.autoscaling_group_name
+}
