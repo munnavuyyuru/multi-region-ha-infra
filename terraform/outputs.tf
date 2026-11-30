@@ -5,7 +5,7 @@ output "aws_account_id" {
 
 output "deployment_region" {
   description = "Current Terraform deployment region"
-  value       = data.aws_region.current.name
+  value       = data.aws_region.current.region
 }
 
 output "primary_vpc_id" {

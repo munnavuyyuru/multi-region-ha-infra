@@ -88,6 +88,23 @@ resource "aws_iam_role_policy_attachment" "ssm" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
+resource "aws_iam_role_policy" "ssm_parameter" {
+  name = "${var.name}-ssm-parameter"
+  role = aws_iam_role.ec2.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "ssm:GetParameter",
+        "ssm:GetParameters"
+      ]
+      Resource = "arn:aws:ssm:*:*:parameter${var.db_password_parameter}"
+    }]
+  })
+}
+
 resource "aws_iam_instance_profile" "ec2" {
   name = "${var.name}-instance-profile"
   role = aws_iam_role.ec2.name
@@ -165,6 +182,11 @@ resource "aws_launch_template" "app" {
         file("${path.module}/../../application/app.py")
       )
       region_name = var.region_name
+      db_host     = var.db_host
+      db_name     = var.db_name
+      db_username = var.db_username
+      db_port     = var.db_port
+      db_password_parameter = var.db_password_parameter
     }
   ))
 
@@ -217,6 +239,7 @@ resource "aws_autoscaling_group" "app" {
 
   depends_on = [
     aws_iam_role_policy_attachment.ssm,
+    aws_iam_role_policy.ssm_parameter,
     aws_lb_listener.http
   ]
 }

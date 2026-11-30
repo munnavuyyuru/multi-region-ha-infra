@@ -27,3 +27,33 @@ variable "desired_capacity" {
   description = "Desired number of EC2 instances"
   type        = number
 }
+
+variable "db_host" {
+  description = "Database hostname for the application"
+  type        = string
+  default     = ""
+}
+
+variable "db_username" {
+  description = "Database username for the application"
+  type        = string
+  default     = "haadmin"
+}
+
+variable "db_name" {
+  description = "Database name for the application"
+  type        = string
+  default     = "haapp"
+}
+
+variable "db_port" {
+  description = "Database port for the application"
+  type        = number
+  default     = 5432
+}
+
+variable "db_password_parameter" {
+  description = "SSM Parameter Store name holding the database password"
+  type        = string
+  default     = "/multi-region-ha/database/password"
+}

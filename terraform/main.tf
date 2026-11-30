@@ -54,6 +54,12 @@ module "primary_application" {
 
   # Two instances across two AZs for primary-region availability
   desired_capacity = 2
+
+  db_host               = aws_db_instance.primary.address
+  db_username           = var.db_username
+  db_name               = "haapp"
+  db_port               = 5432
+  db_password_parameter = "/multi-region-ha/database/password"
 }
 
 module "dr_application" {
@@ -71,4 +77,10 @@ module "dr_application" {
 
   # One running instance as the warm standby
   desired_capacity = 1
+
+  db_host               = aws_db_instance.dr_replica.address
+  db_username           = var.db_username
+  db_name               = "haapp"
+  db_port               = 5432
+  db_password_parameter = "/multi-region-ha/database/password"
 }
