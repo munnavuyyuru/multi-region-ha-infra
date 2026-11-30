@@ -17,3 +17,9 @@ output "autoscaling_group_name" {
   description = "Application Auto Scaling Group"
   value       = aws_autoscaling_group.app.name
 }
+
+
+output "app_security_group_id" {
+  description = "Security group ID for the private application instances"
+  value       = aws_security_group.app.id
+}

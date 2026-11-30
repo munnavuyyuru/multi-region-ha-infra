@@ -64,3 +64,26 @@ output "dr_target_group_arn" {
 output "dr_autoscaling_group" {
   value = module.dr_application.autoscaling_group_name
 }
+
+
+output "primary_db_endpoint" {
+  description = "Primary PostgreSQL endpoint in Mumbai"
+  value       = aws_db_instance.primary.address
+}
+
+output "primary_db_port" {
+  value = aws_db_instance.primary.port
+}
+
+output "primary_db_identifier" {
+  value = aws_db_instance.primary.identifier
+}
+
+output "dr_db_endpoint" {
+  description = "DR read replica endpoint in Singapore"
+  value       = aws_db_instance.dr_replica.address
+}
+
+output "dr_db_identifier" {
+  value = aws_db_instance.dr_replica.identifier
+}
