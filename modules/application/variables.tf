@@ -57,3 +57,10 @@ variable "db_password_parameter" {
   type        = string
   default     = "/multi-region-ha/database/password"
 }
+
+
+variable "db_read_only" {
+  description = "Whether the application must prevent database writes"
+  type        = bool
+  default     = false
+}

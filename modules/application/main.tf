@@ -100,7 +100,7 @@ resource "aws_iam_role_policy" "ssm_parameter" {
         "ssm:GetParameter",
         "ssm:GetParameters"
       ]
-      Resource = "arn:aws:ssm:*:*:parameter${var.db_password_parameter}"
+      Resource = "arn:aws:ssm:${var.region_name}:*:parameter/multi-region-ha/database/password"
     }]
   })
 }
@@ -121,6 +121,10 @@ resource "aws_lb" "app" {
 
   tags = {
     Name = "${var.name}-alb"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
 
@@ -145,6 +149,10 @@ resource "aws_lb_target_group" "app" {
 
   tags = {
     Name = "${var.name}-target-group"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
 
@@ -181,13 +189,14 @@ resource "aws_launch_template" "app" {
       app_source_base64 = base64encode(
         file("${path.module}/../../application/app.py")
       )
-      region_name = var.region_name
-      db_host     = var.db_host
-      db_name     = var.db_name
-      db_username = var.db_username
-      db_port     = var.db_port
-      db_password_parameter = var.db_password_parameter
-    }
+region_name         = var.region_name
+    db_host             = var.db_host
+    db_name             = var.db_name
+    db_username         = var.db_username
+    db_port             = var.db_port
+    db_password_parameter = var.db_password_parameter
+    db_read_only        = var.db_read_only
+  }
   ))
 
   block_device_mappings {
@@ -211,6 +220,10 @@ resource "aws_launch_template" "app" {
 
   tags = {
     Name = "${var.name}-launch-template"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
 
@@ -242,4 +255,8 @@ resource "aws_autoscaling_group" "app" {
     aws_iam_role_policy.ssm_parameter,
     aws_lb_listener.http
   ]
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }

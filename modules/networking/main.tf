@@ -102,6 +102,10 @@ resource "aws_nat_gateway" "main" {
     Name = "${var.name}-nat"
   }
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   depends_on = [
     aws_internet_gateway.main
   ]

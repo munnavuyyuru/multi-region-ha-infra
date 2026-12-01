@@ -87,6 +87,10 @@ resource "aws_db_instance" "primary" {
     Project   = "multi-region-ha"
     ManagedBy = "Terraform"
   }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # DR REGION: SINGAPORE
@@ -174,5 +178,9 @@ resource "aws_db_instance" "dr_replica" {
     Role      = "replica"
     Project   = "multi-region-ha"
     ManagedBy = "Terraform"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }

@@ -13,13 +13,12 @@ resource "aws_ssm_parameter" "dr_db_password" {
   provider = aws.dr
 
   name        = "/multi-region-ha/database/password"
-  description = "DR PostgreSQL administrator password"
+  description = "PostgreSQL password for the Singapore DR application"
   type        = "SecureString"
   value       = var.db_password
 
   tags = {
-    Name      = "ha-dr-db-password"
-    Project   = "multi-region-ha"
-    ManagedBy = "Terraform"
+    Project = "multi-region-ha"
+    Role    = "disaster-recovery"
   }
 }

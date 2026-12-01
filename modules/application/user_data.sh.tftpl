@@ -27,6 +27,8 @@ Environment=DB_USER=${db_username}
 Environment=DB_PORT=${db_port}
 Environment=DB_PASSWORD_PARAMETER=${db_password_parameter}
 Environment=SSM_REGION=${region_name}
+Environment=DB_READ_ONLY=${db_read_only}
+
 ExecStart=/opt/flaskapp/venv/bin/python /opt/flaskapp/app.py
 Restart=always
 RestartSec=5

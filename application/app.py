@@ -13,6 +13,7 @@ DB_HOST = os.getenv("DB_HOST")
 DB_NAME = os.getenv("DB_NAME", "haapp")
 DB_USER = os.getenv("DB_USER", "haadmin")
 DB_PORT = int(os.getenv("DB_PORT", "5432"))
+DB_READ_ONLY = os.getenv("DB_READ_ONLY", "false").lower() == "true"
 
 # Password is retrieved from AWS Systems Manager Parameter Store.
 DB_PASSWORD_PARAMETER = os.getenv(
@@ -119,6 +120,11 @@ def status():
 def create_note():
     data = request.get_json(silent=True)
 
+    if DB_READ_ONLY:
+        return jsonify({
+            "error": "This DR application is in read-only mode"
+        }), 403
+
     if not data or not isinstance(data.get("content"), str):
         return jsonify({
             "error": "JSON content field is required"
@@ -218,6 +224,39 @@ def get_note(note_id):
 
     finally:
         conn.close()
+
+
+@app.get("/api/replica-check")
+def replica_check():
+    try:
+        conn = get_connection()
+
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    SELECT
+                        pg_is_in_recovery() AS is_replica,
+                        current_database() AS database_name,
+                        NOW() AS checked_at
+                """)
+                result = cursor.fetchone()
+        finally:
+            conn.close()
+
+        return jsonify({
+            "region": REGION,
+            "database": result[1],
+            "is_read_replica": result[0],
+            "checked_at": result[2].isoformat(),
+            "read_only_mode": DB_READ_ONLY
+        }), 200
+
+    except Exception:
+        app.logger.exception("Replica verification failed")
+        return jsonify({
+            "error": "Database verification failed"
+        }), 503
+
 
 
 if __name__ == "__main__":
