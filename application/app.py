@@ -2,7 +2,7 @@ import os
 import socket
 import boto3
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
@@ -66,18 +66,26 @@ def initialize_database():
 
 
 @app.get("/")
-def home():
-    return f"""
-    <h1>Multi-Region HA Application</h1>
-    <p>Status: Running</p>
-    <p>Region: {REGION}</p>
-    <p>Instance: {socket.gethostname()}</p>
-    <p>Database: PostgreSQL</p>
-    """
+def serve_ui():
+    return send_from_directory("static", "index.html")
+
+
+@app.get("/static/<path:path>")
+def serve_static(path):
+    return send_from_directory("static", path)
 
 
 @app.get("/health")
 def health():
+    return jsonify({
+        "status": "healthy",
+        "region": REGION,
+        "instance": socket.gethostname()
+    }), 200
+
+
+@app.get("/api/status")
+def status():
     return jsonify({
         "status": "healthy",
         "region": REGION,

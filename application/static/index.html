@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Region HA App</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --orange: #f59e0b;
+      --purple: #a855f7;
+      --radius: 8px;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .region-badge {
+      padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      background: var(--blue); color: white;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .card h3 { font-size: 0.875rem; font-weight: 600; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .status-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .status-dot.healthy { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.unhealthy { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .status-dot.warning { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+    .status-label { font-size: 0.875rem; }
+    .status-value { font-family: monospace; font-size: 0.875rem; color: var(--muted); }
+    .replica-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600;
+    }
+    .replica-badge.is-replica { background: rgba(59,130,246,0.2); color: var(--blue); }
+    .replica-badge.not-replica { background: rgba(34,197,94,0.2); color: var(--green); }
+    .readonly-banner {
+      display: none; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(245,158,11,0.15);
+      border: 1px solid var(--orange); border-radius: var(--radius); color: var(--orange); margin-bottom: 16px;
+    }
+    .readonly-banner.visible { display: flex; }
+    .readonly-icon { width: 20px; height: 20px; flex-shrink: 0; }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.875rem; font-weight: 500; }
+    textarea {
+      width: 100%; min-height: 100px; padding: 12px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--bg); color: var(--text);
+      font-family: inherit; font-size: 0.875rem; resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+    textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn {
+      padding: 12px 24px; border: none; border-radius: var(--radius); font-size: 0.875rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--blue); color: white; }
+    .btn-primary:hover:not(:disabled) { background: #2563eb; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--border); }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .section-title h2 { font-size: 1rem; font-weight: 600; }
+    .notes-table { width: 100%; border-collapse: collapse; }
+    .notes-table th, .notes-table td { padding: 12px 16px; text-align: left; font-size: 0.875rem; }
+    .notes-table th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); }
+    .notes-table td { border-bottom: 1px solid var(--border); }
+    .notes-table tr:last-child td { border-bottom: none; }
+    .notes-table tr:hover td { background: rgba(59,130,246,0.05); }
+    .note-content { max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty-state { text-align: center; padding: 48px 16px; color: var(--muted); }
+    .error-toast {
+      position: fixed; bottom: 24px; right: 24px; padding: 16px 24px; background: var(--red);
+      color: white; border-radius: var(--radius); box-shadow: var(--shadow);
+      display: none; align-items: center; gap: 12px; z-index: 100;
+    }
+    .error-toast.visible { display: flex; animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+    .loading { opacity: 0.6; pointer-events: none; }
+    .refresh-btn { font-size: 0.75rem; padding: 6px 12px; }
+    @media (max-width: 600px) {
+      .container { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .notes-table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Multi-Region HA App</h1>
+      <span class="region-badge" id="regionBadge">Loading...</span>
+    </header>
+
+    <div class="readonly-banner" id="readonlyBanner">
+      <svg class="readonly-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+        <path d="M10 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      </svg>
+      <span>Read-only mode — writes are disabled on this DR replica</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Application Status</h3>
+        <div class="status-row">
+          <span class="status-dot" id="healthDot"></span>
+          <span class="status-label">Health</span>
+          <span class="status-value" id="healthValue">Checking...</span>
+        </div>
+        <div class="status-row">
+          <span class="status-dot" id="dbDot"></span>
+          <span class="status-label">Database</span>
+          <span class="status-value" id="dbValue">Checking...</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Instance</span>
+          <span class="status-value" id="instanceValue">-</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Replica Check</h3>
+        <div class="status-row">
+          <span class="replica-badge" id="replicaBadge">Unknown</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Region</span>
+          <span class="status-value" id="replicaRegion">-</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Database</span>
+          <span class="status-value" id="replicaDb">-</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Last Check</span>
+          <span class="status-value" id="replicaChecked">-</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Read-only Mode</span>
+          <span class="status-value" id="replicaReadonly">-</span>
+        </div>
+        <button class="btn btn-secondary refresh-btn" onclick="fetchReplicaCheck()">Refresh Now</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>Create Note</h2>
+      </div>
+      <form id="noteForm">
+        <div class="form-group">
+          <label for="noteContent">Content</label>
+          <textarea id="noteContent" placeholder="Enter your note (max 5000 characters)" maxlength="5000"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save Note</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>Notes</h2>
+        <button class="btn btn-secondary refresh-btn" onclick="fetchNotes()">Refresh</button>
+      </div>
+      <table class="notes-table" id="notesTable">
+        <thead>
+          <tr>
+            <th style="width: 60px;">ID</th>
+            <th>Content</th>
+            <th style="width: 180px;">Created At</th>
+          </tr>
+        </thead>
+        <tbody id="notesBody">
+          <tr><td colspan="3" class="empty-state">Loading notes...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="error-toast" id="errorToast">
+    <span id="errorMessage">Error</span>
+    <button class="btn btn-secondary" style="padding: 4px 12px;" onclick="hideToast()">Dismiss</button>
+  </div>
+
+  <script>
+    const API_BASE = '';
+    let readonlyMode = false;
+
+    function showToast(msg) {
+      const toast = document.getElementById('errorToast');
+      document.getElementById('errorMessage').textContent = msg;
+      toast.classList.add('visible');
+      setTimeout(hideToast, 8000);
+    }
+    function hideToast() {
+      document.getElementById('errorToast').classList.remove('visible');
+    }
+
+    function setDot(id, healthy) {
+      const el = document.getElementById(id);
+      el.className = 'status-dot ' + (healthy ? 'healthy' : 'unhealthy');
+    }
+
+    function setValue(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        setValue('regionBadge', data.region || 'unknown');
+        document.getElementById('regionBadge').textContent = data.region || 'unknown';
+        setDot('healthDot', data.status === 'running');
+        setValue('healthValue', data.status || 'unknown');
+        setDot('dbDot', data.database === 'connected');
+        setValue('dbValue', data.database || 'unknown');
+        setValue('instanceValue', data.instance || '-');
+      } catch (e) {
+        setDot('healthDot', false);
+        setDot('dbDot', false);
+        setValue('healthValue', 'Error');
+        setValue('dbValue', 'Error');
+        showToast('Failed to fetch status: ' + e.message);
+      }
+    }
+
+    async function fetchReplicaCheck() {
+      try {
+        const res = await fetch('/api/replica-check');
+        const data = await res.json();
+        const badge = document.getElementById('replicaBadge');
+        badge.textContent = data.is_read_replica ? 'Read Replica' : 'Primary';
+        badge.className = 'replica-badge ' + (data.is_read_replica ? 'is-replica' : 'not-replica');
+        setValue('replicaRegion', data.region || '-');
+        setValue('replicaDb', data.database || '-');
+        setValue('replicaChecked', data.checked_at ? new Date(data.checked_at).toLocaleString() : '-');
+        setValue('replicaReadonly', data.read_only_mode ? 'Yes' : 'No');
+
+        readonlyMode = data.read_only_mode === true;
+        const banner = document.getElementById('readonlyBanner');
+        const saveBtn = document.getElementById('saveBtn');
+        const textarea = document.getElementById('noteContent');
+
+        if (readonlyMode) {
+          banner.classList.add('visible');
+          saveBtn.disabled = true;
+          textarea.disabled = true;
+          textarea.placeholder = 'Read-only mode — cannot create notes on DR replica';
+        } else {
+          banner.classList.remove('visible');
+          saveBtn.disabled = false;
+          textarea.disabled = false;
+          textarea.placeholder = 'Enter your note (max 5000 characters)';
+        }
+      } catch (e) {
+        document.getElementById('replicaBadge').textContent = 'Error';
+        showToast('Replica check failed: ' + e.message);
+      }
+    }
+
+    async function fetchNotes() {
+      const tbody = document.getElementById('notesBody');
+      tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Loading notes...</td></tr>';
+      try {
+        const res = await fetch('/api/notes');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const notes = await res.json();
+        if (!notes.length) {
+          tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No notes yet. Create one above!</td></tr>';
+          return;
+        }
+        tbody.innerHTML = notes.map(note => `
+          <tr>
+            <td>${note.id}</td>
+            <td class="note-content">${escapeHtml(note.content)}</td>
+            <td>${new Date(note.created_at).toLocaleString()}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-state" style="color: var(--red);">Failed to load: ' + escapeHtml(e.message) + '</td></tr>';
+        showToast('Failed to load notes: ' + e.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    document.getElementById('noteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (readonlyMode) {
+        showToast('Cannot create note: read-only mode');
+        return;
+      }
+      const content = document.getElementById('noteContent').value.trim();
+      if (!content) { showToast('Content cannot be empty'); return; }
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const res = await fetch('/api/notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        document.getElementById('noteContent').value = '';
+        fetchNotes();
+      } catch (e) {
+        showToast('Failed to create note: ' + e.message);
+      } finally {
+        btn.disabled = readonlyMode;
+        btn.textContent = 'Save Note';
+      }
+    });
+
+    async function init() {
+      await Promise.all([fetchStatus(), fetchReplicaCheck(), fetchNotes()]);
+      setInterval(() => {
+        fetchStatus();
+        fetchReplicaCheck();
+      }, 30000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
