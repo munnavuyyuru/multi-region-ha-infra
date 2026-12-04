@@ -86,15 +86,6 @@ def health():
 
 @app.get("/api/status")
 def status():
-    return jsonify({
-        "status": "healthy",
-        "region": REGION,
-        "instance": socket.gethostname()
-    }), 200
-
-
-@app.get("/api/status")
-def status():
     try:
         conn = get_connection()
 
