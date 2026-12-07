@@ -1,4 +1,4 @@
-# PRIMARY REGION: MUMBAI
+﻿# PRIMARY REGION: MUMBAI
 
 resource "aws_db_subnet_group" "primary" {
   name       = "ha-primary-db-subnet-group"
@@ -156,17 +156,23 @@ resource "aws_db_instance" "dr_replica" {
 
   identifier = "ha-dr-postgres"
 
-  replicate_source_db = aws_db_instance.primary.arn
+  engine               = "postgres"
+  engine_version       = "16"
+  instance_class       = "db.t3.micro"
 
-  instance_class = "db.t3.micro"
-
-  storage_encrypted = true
-  kms_key_id        = aws_kms_key.dr_db.arn
+  allocated_storage    = 20
+  max_allocated_storage = 30
+  storage_type         = "gp3"
+  storage_encrypted    = true
+  kms_key_id           = aws_kms_key.dr_db.arn
 
   db_subnet_group_name   = aws_db_subnet_group.dr.name
   vpc_security_group_ids = [aws_security_group.dr_db.id]
 
-  publicly_accessible = false
+  multi_az             = false
+  publicly_accessible  = false
+
+  replicate_source_db = aws_db_instance.primary.arn
 
   auto_minor_version_upgrade = true
 
@@ -184,3 +190,5 @@ resource "aws_db_instance" "dr_replica" {
     create_before_destroy = true
   }
 }
+
+

@@ -60,7 +60,7 @@ module "primary_application" {
   db_name               = "haapp"
   db_port               = 5432
   db_password_parameter = "/multi-region-ha/database/password"
-  db_read_only          = false
+  db_read_only          = true
 }
 
 module "dr_application" {
