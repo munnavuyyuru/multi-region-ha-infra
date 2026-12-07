@@ -1,18 +1,22 @@
 ﻿#!/bin/bash
 set -euxo pipefail
 
-dnf install -y python3 python3-pip
+dnf install -y python3 python3-pip git
 
 mkdir -p /opt/flaskapp
 python3 -m venv /opt/flaskapp/venv
 
-/opt/flaskapp/venv/bin/pip install flask psycopg2-binary boto3
+/opt/flaskapp/venv/bin/pip install flask psycopg2-binary boto3 flask-cors
 
-echo "${app_source_base64}" | base64 -d > /opt/flaskapp/app.py
+# Clone app from GitHub (avoids 16KB user_data limit)
+cd /opt/flaskapp
+git clone https://github.com/munnavuyyuru/multi-region-ha-infra.git repo
+cp repo/application/app.py /opt/flaskapp/app.py
+rm -rf repo
 
 chown -R ec2-user:ec2-user /opt/flaskapp
 
-cat > /etc/systemd/system/flaskapp.service <<EOF
+cat > /etc/systemd/system/flaskapp.service <<SVC_EOF
 [Unit]
 Description=Flask HA Application
 After=network.target
@@ -35,7 +39,7 @@ RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
-EOF
+SVC_EOF
 
 systemctl daemon-reload
 systemctl enable flaskapp

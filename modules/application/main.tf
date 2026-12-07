@@ -1,4 +1,4 @@
-﻿data "aws_ami" "amazon_linux" {
+data "aws_ami" "amazon_linux" {
   most_recent = true
   owners      = ["amazon"]
 
@@ -186,10 +186,7 @@ resource "aws_launch_template" "app" {
   user_data = base64encode(templatefile(
     "${path.module}/user_data.sh.tftpl",
     {
-      app_source_base64 = base64encode(
-        file("${path.module}/../../application/app.py")
-      )
-region_name         = var.region_name
+      region_name         = var.region_name
     db_host             = var.db_host
     db_name             = var.db_name
     db_username         = var.db_username
@@ -260,6 +257,7 @@ resource "aws_autoscaling_group" "app" {
     create_before_destroy = true
   }
 }
+
 
 
 

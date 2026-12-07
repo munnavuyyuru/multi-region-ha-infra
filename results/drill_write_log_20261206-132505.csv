@@ -1,0 +1,2 @@
+﻿seq,attempt_timestamp_utc,ack_timestamp_utc,note_id,status,content
+1,2026-12-06T07:55:50.402Z,2026-12-06T07:56:11.592Z,,failed,DR-20261206-132550-BASELINE-001

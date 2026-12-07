@@ -3,10 +3,12 @@ import socket
 import boto3
 
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
 app = Flask(__name__)
+CORS(app)
 
 REGION = os.getenv("APP_REGION", "unknown")
 DB_HOST = os.getenv("DB_HOST")
