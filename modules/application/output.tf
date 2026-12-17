@@ -23,3 +23,8 @@ output "app_security_group_id" {
   description = "Security group ID for the private application instances"
   value       = aws_security_group.app.id
 }
+
+output "alb_zone_id" {
+  description = "Route 53 hosted zone ID associated with the ALB"
+  value       = aws_lb.app.zone_id
+}

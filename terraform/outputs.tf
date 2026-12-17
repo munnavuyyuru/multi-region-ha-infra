@@ -45,6 +45,11 @@ output "primary_alb_dns_name" {
   value = module.primary_application.alb_dns_name
 }
 
+output "primary_alb_zone_id" {
+  description = "Route 53 hosted zone ID of the Mumbai ALB (alias target)"
+  value       = module.primary_application.alb_zone_id
+}
+
 output "primary_target_group_arn" {
   value = module.primary_application.target_group_arn
 }
@@ -55,6 +60,11 @@ output "primary_autoscaling_group" {
 
 output "dr_alb_dns_name" {
   value = module.dr_application.alb_dns_name
+}
+
+output "dr_alb_zone_id" {
+  description = "Route 53 hosted zone ID of the Singapore ALB (alias target)"
+  value       = module.dr_application.alb_zone_id
 }
 
 output "dr_target_group_arn" {

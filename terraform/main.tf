@@ -60,11 +60,12 @@ module "primary_application" {
   db_name               = "haapp"
   db_port               = 5432
   db_password_parameter = "/multi-region-ha/database/password"
-  db_read_only          = true
+  db_read_only          = false
 }
 
 module "dr_application" {
-  source = "../modules/application"
+  source                  = "../modules/application"
+  dr_activation_parameter = aws_ssm_parameter.dr_activation.name
 
   providers = {
     aws = aws.dr
@@ -85,4 +86,26 @@ module "dr_application" {
   db_port               = 5432
   db_password_parameter = "/multi-region-ha/database/password"
   db_read_only          = true
+}
+
+# Singapore DR activation control.
+# It starts disabled and is manually enabled during approved failover.
+
+resource "aws_ssm_parameter" "dr_activation" {
+  provider = aws.dr
+
+  name        = "/multi-region-ha/dr/active"
+  description = "Controls whether the Singapore DR application accepts writes"
+  type        = "String"
+  value       = "false"
+
+  tags = {
+    Project = "multi-region-ha"
+    Role    = "dr-activation"
+  }
+
+  # Preserve manual activation changes during normal Terraform applies.
+  lifecycle {
+    ignore_changes = [value]
+  }
 }

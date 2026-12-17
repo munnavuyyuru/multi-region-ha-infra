@@ -1,18 +1,23 @@
 ﻿#!/bin/bash
-set -euxo pipefail
+# -x is deliberately omitted: it would dump the application blobs into the
+# cloud-init log.
+set -euo pipefail
 
-dnf install -y python3 python3-pip git
+dnf install -y python3 python3-pip
 
 mkdir -p /opt/flaskapp
 python3 -m venv /opt/flaskapp/venv
 
 /opt/flaskapp/venv/bin/pip install flask psycopg2-binary boto3 flask-cors
 
-# Clone app from GitHub (avoids 16KB user_data limit)
-cd /opt/flaskapp
-git clone https://github.com/munnavuyyuru/multi-region-ha-infra.git repo
-cp repo/application/app.py /opt/flaskapp/app.py
-rm -rf repo
+# The application source is baked into this script as a gzipped,
+# base64-encoded blob. It always matches the committed application/app.py.
+printf '%s' "${app_py_gz_b64}" | base64 -d | gunzip > /opt/flaskapp/app.py
+
+# The UI is a real static file, not a Python string. Shipping it next to
+# app.py means Flask can serve it from /opt/flaskapp/static/index.html.
+mkdir -p /opt/flaskapp/static
+printf '%s' "${index_html_gz_b64}" | base64 -d | gunzip > /opt/flaskapp/static/index.html
 
 chown -R ec2-user:ec2-user /opt/flaskapp
 
@@ -32,6 +37,7 @@ Environment=DB_PORT=${db_port}
 Environment=DB_PASSWORD_PARAMETER=${db_password_parameter}
 Environment=SSM_REGION=${region_name}
 Environment=DB_READ_ONLY=${db_read_only}
+Environment=DR_ACTIVATION_PARAMETER=${dr_activation_parameter}
 
 ExecStart=/opt/flaskapp/venv/bin/python /opt/flaskapp/app.py
 Restart=always
