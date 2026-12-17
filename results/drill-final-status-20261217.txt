@@ -1,0 +1,6 @@
+PRIMARY DB: stopped
+PRIMARY ASG: 0
+PRIMARY ALB: 503
+DR DB: available
+DR READY: 200
+DR SSM ACTIVE: true
