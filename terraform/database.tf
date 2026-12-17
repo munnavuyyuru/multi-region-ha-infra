@@ -1,4 +1,4 @@
-﻿# PRIMARY REGION: MUMBAI
+# PRIMARY REGION: MUMBAI
 
 resource "aws_db_subnet_group" "primary" {
   name       = "ha-primary-db-subnet-group"
@@ -156,21 +156,21 @@ resource "aws_db_instance" "dr_replica" {
 
   identifier = "ha-dr-postgres"
 
-  engine               = "postgres"
-  engine_version       = "16"
-  instance_class       = "db.t3.micro"
+  engine         = "postgres"
+  engine_version = "16"
+  instance_class = "db.t3.micro"
 
-  allocated_storage    = 20
+  allocated_storage     = 20
   max_allocated_storage = 30
-  storage_type         = "gp3"
-  storage_encrypted    = true
-  kms_key_id           = aws_kms_key.dr_db.arn
+  storage_type          = "gp3"
+  storage_encrypted     = true
+  kms_key_id            = aws_kms_key.dr_db.arn
 
   db_subnet_group_name   = aws_db_subnet_group.dr.name
   vpc_security_group_ids = [aws_security_group.dr_db.id]
 
-  multi_az             = false
-  publicly_accessible  = false
+  multi_az            = false
+  publicly_accessible = false
 
   replicate_source_db = aws_db_instance.primary.arn
 
@@ -188,7 +188,10 @@ resource "aws_db_instance" "dr_replica" {
 
   lifecycle {
     create_before_destroy = true
+
+    # Ignore this attribute after promotion;
+    # otherwise Terraform may replace the database and destroy the promoted data.
+    ignore_changes = [replicate_source_db]
+
   }
 }
-
-

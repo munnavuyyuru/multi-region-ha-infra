@@ -64,3 +64,9 @@ variable "db_read_only" {
   type        = bool
   default     = false
 }
+
+variable "dr_activation_parameter" {
+  description = "SSM parameter used to activate the DR application"
+  type        = string
+  default     = ""
+}

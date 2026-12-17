@@ -94,13 +94,23 @@ resource "aws_iam_role_policy" "ssm_parameter" {
 
   policy = jsonencode({
     Version = "2012-10-17"
+
     Statement = [{
       Effect = "Allow"
+
       Action = [
         "ssm:GetParameter",
         "ssm:GetParameters"
       ]
-      Resource = "arn:aws:ssm:${var.region_name}:*:parameter/multi-region-ha/database/password"
+
+      Resource = concat(
+        [
+          "arn:aws:ssm:${var.region_name}:*:parameter/multi-region-ha/database/password"
+        ],
+        var.dr_activation_parameter != "" ? [
+          "arn:aws:ssm:${var.region_name}:*:parameter${var.dr_activation_parameter}"
+        ] : []
+      )
     }]
   })
 }
@@ -183,17 +193,24 @@ resource "aws_launch_template" "app" {
     http_tokens   = "required"
   }
 
+  # app.py is shipped inside the launch template as a gzipped, base64-encoded
+  # blob. Every instance boots with identical bytes and there is no runtime
+  # dependency on GitHub. Encoding it also prevents Terraform from
+  # interpolating the JavaScript template literals inside the UI HTML.
   user_data = base64encode(templatefile(
     "${path.module}/user_data.sh.tftpl",
     {
-      region_name         = var.region_name
-    db_host             = var.db_host
-    db_name             = var.db_name
-    db_username         = var.db_username
-    db_port             = var.db_port
-    db_password_parameter = var.db_password_parameter
-    db_read_only        = var.db_read_only
-  }
+      region_name             = var.region_name
+      db_host                 = var.db_host
+      db_name                 = var.db_name
+      db_username             = var.db_username
+      db_port                 = var.db_port
+      db_password_parameter   = var.db_password_parameter
+      db_read_only            = var.db_read_only
+      dr_activation_parameter = var.dr_activation_parameter
+      app_py_gz_b64           = base64gzip(file("${path.module}/../../application/app.py"))
+      index_html_gz_b64       = base64gzip(file("${path.module}/../../application/static/index.html"))
+    }
   ))
 
   block_device_mappings {
@@ -257,9 +274,3 @@ resource "aws_autoscaling_group" "app" {
     create_before_destroy = true
   }
 }
-
-
-
-
-
-
