@@ -1,7 +1,9 @@
 ﻿import os
 import socket
-import boto3
+import threading
+import time
 
+import boto3
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import psycopg2
@@ -16,15 +18,30 @@ DB_NAME = os.getenv("DB_NAME", "haapp")
 DB_USER = os.getenv("DB_USER", "haadmin")
 DB_PORT = int(os.getenv("DB_PORT", "5432"))
 DB_READ_ONLY = os.getenv("DB_READ_ONLY", "false").lower() == "true"
-DR_ACTIVATION_PARAMETER = os.getenv("DR_ACTIVATION_PARAMETER","")
+DR_ACTIVATION_PARAMETER = os.getenv("DR_ACTIVATION_PARAMETER", "")
 
 DB_PASSWORD_PARAMETER = os.getenv("DB_PASSWORD_PARAMETER", "/multi-region-ha/database/password")
 SSM_REGION = os.getenv("SSM_REGION", "ap-south-1")
+PASSWORD_CACHE_TTL = max(0, int(os.getenv("PASSWORD_CACHE_SECONDS", "300")))
+
+_PASSWORD_CACHE = {"value": None, "expires_at": 0.0}
+_PASSWORD_LOCK = threading.Lock()
 
 
 def get_db_password():
+    """Return the DB password from SSM, caching it briefly to avoid a call per request."""
+    now = time.monotonic()
+    with _PASSWORD_LOCK:
+        if _PASSWORD_CACHE["value"] is not None and now < _PASSWORD_CACHE["expires_at"]:
+            return _PASSWORD_CACHE["value"]
+
     ssm = boto3.client("ssm", region_name=SSM_REGION)
-    return ssm.get_parameter(Name=DB_PASSWORD_PARAMETER, WithDecryption=True)["Parameter"]["Value"]
+    value = ssm.get_parameter(Name=DB_PASSWORD_PARAMETER, WithDecryption=True)["Parameter"]["Value"]
+
+    with _PASSWORD_LOCK:
+        _PASSWORD_CACHE["value"] = value
+        _PASSWORD_CACHE["expires_at"] = now + PASSWORD_CACHE_TTL
+    return value
 
 
 def is_dr_activated():
@@ -55,8 +72,18 @@ def writes_are_enabled():
 
     return not DB_READ_ONLY
 
+
 def get_connection():
-    return psycopg2.connect(host=DB_HOST, port=DB_PORT, database=DB_NAME, user=DB_USER, password=get_db_password(), connect_timeout=5, sslmode="require")
+    return psycopg2.connect(
+        host=DB_HOST,
+        port=DB_PORT,
+        database=DB_NAME,
+        user=DB_USER,
+        password=get_db_password(),
+        connect_timeout=5,
+        sslmode="require",
+    )
+
 
 def initialize_database():
     conn = get_connection()
@@ -67,26 +94,65 @@ def initialize_database():
     finally:
         conn.close()
 
+
+def database_is_available():
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1")
+            cur.fetchone()
+        return True
+    finally:
+        conn.close()
+
+
 @app.get("/")
 def serve_ui():
     return app.send_static_file("index.html")
 
+
 @app.get("/health")
 def health():
-    return jsonify({"status":"healthy","region":REGION,"instance":socket.gethostname()}), 200
+    """ALB health check: the instance is healthy only when the database is reachable."""
+    try:
+        database_is_available()
+        return jsonify({
+            "status": "healthy",
+            "database": "connected",
+            "region": REGION,
+            "instance": socket.gethostname(),
+        }), 200
+    except Exception:
+        app.logger.exception("Health check failed")
+        return jsonify({
+            "status": "unhealthy",
+            "database": "unavailable",
+            "region": REGION,
+            "instance": socket.gethostname(),
+        }), 503
+
 
 @app.get("/api/status")
 def status():
     try:
-        conn = get_connection()
-        with conn.cursor() as cur:
-            cur.execute("SELECT 1")
-            cur.fetchone()
-        conn.close()
-        return jsonify({"application":"multi-region-ha","status":"running","database":"connected","region":REGION,"instance":socket.gethostname()}), 200
-    except Exception as exc:
+        database_is_available()
+        return jsonify({
+            "application": "multi-region-ha",
+            "status": "running",
+            "database": "connected",
+            "region": REGION,
+            "instance": socket.gethostname(),
+        }), 200
+    except Exception:
         app.logger.exception("Database status check failed")
-        return jsonify({"application":"multi-region-ha","status":"running","database":"unavailable","region":REGION,"error":str(exc)}), 503
+        return jsonify({
+            "application": "multi-region-ha",
+            "status": "running",
+            "database": "unavailable",
+            "region": REGION,
+            "instance": socket.gethostname(),
+        }), 503
+
 
 @app.post("/api/notes")
 def create_note():
@@ -102,8 +168,10 @@ def create_note():
         return jsonify({"error": "Content cannot be empty"}), 400
     if len(content) > 5000:
         return jsonify({"error": "Content exceeds 5000 characters"}), 400
-    conn = get_connection()
+
+    conn = None
     try:
+        conn = get_connection()
         # Activation alone is not enough: the replica could still be in
         # recovery. Fail clearly with 503 instead of a confusing 500.
         with conn.cursor() as cur:
@@ -117,30 +185,37 @@ def create_note():
         conn.commit()
         return jsonify(note), 201
     except Exception:
-        conn.rollback()
+        if conn is not None:
+            conn.rollback()
         app.logger.exception("Failed to create note")
-        return jsonify({"error": "Failed to create note"}), 500
+        return jsonify({"error": "Failed to create note"}), 503
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
+
 
 @app.get("/api/notes")
 def get_notes():
-    conn = get_connection()
+    conn = None
     try:
+        conn = get_connection()
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("SELECT id, content, created_at FROM notes ORDER BY id DESC")
             notes = cur.fetchall()
         return jsonify(notes), 200
     except Exception:
         app.logger.exception("Failed to retrieve notes")
-        return jsonify({"error": "Failed to retrieve notes"}), 500
+        return jsonify({"error": "Failed to retrieve notes"}), 503
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
+
 
 @app.get("/api/notes/<int:note_id>")
 def get_note(note_id):
-    conn = get_connection()
+    conn = None
     try:
+        conn = get_connection()
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("SELECT id, content, created_at FROM notes WHERE id = %s", (note_id,))
             note = cur.fetchone()
@@ -149,24 +224,34 @@ def get_note(note_id):
         return jsonify(note), 200
     except Exception:
         app.logger.exception("Failed to retrieve note")
-        return jsonify({"error": "Failed to retrieve note"}), 500
+        return jsonify({"error": "Failed to retrieve note"}), 503
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
+
 
 @app.get("/api/replica-check")
 def replica_check():
+    conn = None
     try:
         conn = get_connection()
-        try:
-            with conn.cursor() as cur:
-                cur.execute("SELECT pg_is_in_recovery() AS is_replica, current_database() AS database_name, NOW() AS checked_at")
-                result = cur.fetchone()
-        finally:
-            conn.close()
-        return jsonify({"region": REGION, "database": result[1], "is_read_replica": result[0], "checked_at": result[2].isoformat(), "read_only_mode": not writes_are_enabled()}), 200
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_is_in_recovery() AS is_replica, current_database() AS database_name, NOW() AS checked_at")
+            result = cur.fetchone()
+        return jsonify({
+            "region": REGION,
+            "database": result[1],
+            "is_read_replica": result[0],
+            "checked_at": result[2].isoformat(),
+            "read_only_mode": not writes_are_enabled(),
+        }), 200
     except Exception:
         app.logger.exception("Replica verification failed")
         return jsonify({"error": "Database verification failed"}), 503
+    finally:
+        if conn is not None:
+            conn.close()
+
 
 @app.get("/dr-ready")
 def dr_ready():
@@ -178,10 +263,8 @@ def dr_ready():
         }), 503
 
     conn = None
-
     try:
         conn = get_connection()
-
         with conn.cursor() as cursor:
             cursor.execute("SELECT pg_is_in_recovery()")
             is_replica = cursor.fetchone()[0]
@@ -197,18 +280,16 @@ def dr_ready():
             "region": REGION,
             "database": "writable"
         }), 200
-
     except Exception:
         app.logger.exception("DR readiness check failed")
-
         return jsonify({
             "status": "not_ready",
             "reason": "Database verification failed"
         }), 503
-
     finally:
-        if conn:
+        if conn is not None:
             conn.close()
+
 
 if __name__ == "__main__":
     try:

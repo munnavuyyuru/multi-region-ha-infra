@@ -1,4 +1,6 @@
 #!/bin/bash
+# HISTORICAL ARCHIVE — do not run against the current infrastructure.
+# This is the December 5, 2026 two-phase script from the old drill design.
 set -euo pipefail
 
 # DR Drill Data Seeding Script

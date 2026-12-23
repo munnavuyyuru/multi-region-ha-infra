@@ -205,6 +205,15 @@
     const API_BASE = '';
     let readonlyMode = false;
 
+    async function readJson(res) {
+      const text = await res.text();
+      try {
+        return text ? JSON.parse(text) : {};
+      } catch (e) {
+        return { error: 'HTTP ' + res.status };
+      }
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('errorToast');
       document.getElementById('errorMessage').textContent = msg;
@@ -227,10 +236,13 @@
     async function fetchStatus() {
       try {
         const res = await fetch('/api/status');
-        const data = await res.json();
+        const data = await readJson(res);
+        if (!res.ok && !data.region && !data.database) {
+          throw new Error(data.error || 'HTTP ' + res.status);
+        }
         setValue('regionBadge', data.region || 'unknown');
         document.getElementById('regionBadge').textContent = data.region || 'unknown';
-        setDot('healthDot', data.status === 'running');
+        setDot('healthDot', res.ok && data.status === 'running');
         setValue('healthValue', data.status || 'unknown');
         setDot('dbDot', data.database === 'connected');
         setValue('dbValue', data.database || 'unknown');
@@ -247,7 +259,8 @@
     async function fetchReplicaCheck() {
       try {
         const res = await fetch('/api/replica-check');
-        const data = await res.json();
+        const data = await readJson(res);
+        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
         const badge = document.getElementById('replicaBadge');
         badge.textContent = data.is_read_replica ? 'Read Replica' : 'Primary';
         badge.className = 'replica-badge ' + (data.is_read_replica ? 'is-replica' : 'not-replica');
@@ -325,7 +338,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ content })
         });
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
         document.getElementById('noteContent').value = '';
         fetchNotes();

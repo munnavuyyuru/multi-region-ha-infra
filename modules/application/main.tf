@@ -133,9 +133,7 @@ resource "aws_lb" "app" {
     Name = "${var.name}-alb"
   }
 
-  lifecycle {
-    create_before_destroy = true
-  }
+  # Fixed name + create_before_destroy would collide during replacement.
 }
 
 resource "aws_lb_target_group" "app" {
@@ -159,10 +157,6 @@ resource "aws_lb_target_group" "app" {
 
   tags = {
     Name = "${var.name}-target-group"
-  }
-
-  lifecycle {
-    create_before_destroy = true
   }
 }
 
@@ -210,6 +204,7 @@ resource "aws_launch_template" "app" {
       dr_activation_parameter = var.dr_activation_parameter
       app_py_gz_b64           = base64gzip(file("${path.module}/../../application/app.py"))
       index_html_gz_b64       = base64gzip(file("${path.module}/../../application/static/index.html"))
+      requirements_gz_b64     = base64gzip(file("${path.module}/../../application/requirements.txt"))
     }
   ))
 
@@ -269,8 +264,4 @@ resource "aws_autoscaling_group" "app" {
     aws_iam_role_policy.ssm_parameter,
     aws_lb_listener.http
   ]
-
-  lifecycle {
-    create_before_destroy = true
-  }
 }

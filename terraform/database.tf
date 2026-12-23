@@ -72,14 +72,15 @@ resource "aws_db_instance" "primary" {
   multi_az            = true
   publicly_accessible = false
 
-  backup_retention_period = 1
+  backup_retention_period = var.db_backup_retention_period
   backup_window           = "18:00-19:00"
   maintenance_window      = "Mon:19:00-Mon:20:00"
 
   auto_minor_version_upgrade = true
 
-  deletion_protection = false
-  skip_final_snapshot = true
+  deletion_protection       = var.db_deletion_protection
+  skip_final_snapshot       = var.db_skip_final_snapshot
+  final_snapshot_identifier = var.db_skip_final_snapshot ? null : var.db_final_snapshot_identifier
 
   tags = {
     Name      = "ha-primary-postgres"
@@ -88,9 +89,7 @@ resource "aws_db_instance" "primary" {
     ManagedBy = "Terraform"
   }
 
-  lifecycle {
-    create_before_destroy = true
-  }
+  # Fixed identifier + create_before_destroy would collide during replacement.
 }
 
 # DR REGION: SINGAPORE
@@ -176,8 +175,9 @@ resource "aws_db_instance" "dr_replica" {
 
   auto_minor_version_upgrade = true
 
-  deletion_protection = false
-  skip_final_snapshot = true
+  deletion_protection       = var.db_deletion_protection
+  skip_final_snapshot       = var.db_skip_final_snapshot
+  final_snapshot_identifier = var.db_skip_final_snapshot ? null : "${var.db_final_snapshot_identifier}-dr"
 
   tags = {
     Name      = "ha-dr-postgres"
@@ -187,11 +187,8 @@ resource "aws_db_instance" "dr_replica" {
   }
 
   lifecycle {
-    create_before_destroy = true
-
     # Ignore this attribute after promotion;
     # otherwise Terraform may replace the database and destroy the promoted data.
     ignore_changes = [replicate_source_db]
-
   }
 }

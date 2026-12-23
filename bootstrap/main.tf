@@ -48,6 +48,29 @@ resource "aws_s3_bucket_ownership_controls" "terraform_state" {
   }
 }
 
+# State versioning is useful for recovery, but old versions must not accumulate
+# forever (and old state versions can contain deleted sensitive values).
+resource "aws_s3_bucket_lifecycle_configuration" "terraform_state" {
+  bucket = aws_s3_bucket.terraform_state.id
+
+  rule {
+    id     = "expire-old-state-versions"
+    status = "Enabled"
+
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.terraform_state]
+}
+
 output "state_bucket_name" {
   value = aws_s3_bucket.terraform_state.bucket
 }

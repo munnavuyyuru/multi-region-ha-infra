@@ -28,3 +28,8 @@ output "alb_zone_id" {
   description = "Route 53 hosted zone ID associated with the ALB"
   value       = aws_lb.app.zone_id
 }
+
+output "alb_arn_suffix" {
+  description = "ARN suffix of the ALB, used as a CloudWatch metric dimension"
+  value       = aws_lb.app.arn_suffix
+}

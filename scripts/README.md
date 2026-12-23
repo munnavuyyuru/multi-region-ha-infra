@@ -1,15 +1,23 @@
 # Multi-region HA: seed and verify test data
 
-These scripts use the existing Flask API in `application/app.py`. They do not connect directly to private RDS endpoints and require only Python 3 (standard library; no pip packages).
+These scripts use the existing Flask API in `application/app.py`. They do not
+connect directly to private RDS endpoints and require only Python 3 (standard
+library; no pip packages).
 
 ## Important
-- The AWS infrastructure is currently destroyed. Deploy it successfully before running these scripts.
-- The scripts insert synthetic records into the database. They do not delete existing notes.
+
+- The AWS infrastructure is currently destroyed. Deploy `terraform/` before
+  running these scripts (see the root [`README.md`](../README.md)).
+- These scripts insert synthetic records into the database. They do not delete
+  existing notes.
 - Run the seed script against the Mumbai ALB only.
-- Run the verification script against the Singapore ALB while Singapore is still a read-only RDS replica.
-- Keep `results/seed-manifest.csv` and `results/replication-verification.json`; they are drill evidence.
-- Do not run the DR promotion until verification reports every seed record present.
+- Run the verification script against the Singapore ALB while Singapore is still
+  a read-only RDS replica.
+- Do not run the DR promotion until verification reports every seed record
+  present.
 - Use the same AWS account/profile as your Terraform deployment.
+- The API has no authentication and uses plain HTTP. Use it only for this
+  controlled lab and never send sensitive data.
 
 ## 1. Deploy infrastructure first
 
@@ -26,73 +34,79 @@ terraform plan
 terraform apply
 ```
 
-Review the plan carefully before approving `terraform apply`. If you do not use AWS SSO or the `ha-project` profile, omit the profile commands and use your normal AWS CLI credentials.
+Review the plan before approving `terraform apply`. Omit the profile commands
+if you use different AWS credentials.
 
-The Terraform backend in this project is an S3 backend in `ap-south-1`. Do not delete that bucket or its state. If Terraform reports that the backend bucket does not exist, stop and restore/recreate the backend using the project's `bootstrap/` configuration before proceeding; do not change backend settings casually.
+The Terraform backend is S3 in `ap-south-1`. Do not delete that bucket or its
+state. If Terraform says the backend bucket does not exist, stop and restore or
+recreate the backend using `bootstrap/` before proceeding.
 
-After apply:
+After apply, return to the repository root (`cd ..`) and keep these two DNS names:
 
 ```bash
-terraform output -raw primary_alb_dns_name
-terraform output -raw dr_alb_dns_name
+export PRIMARY_URL="http://$(terraform -chdir=terraform output -raw primary_alb_dns_name)"
+export DR_URL="http://$(terraform -chdir=terraform output -raw dr_alb_dns_name)"
 ```
 
-Keep these two DNS names.
-
-## 2. Install/check Python
-
-In Git Bash:
+## 2. Seed baseline records in Mumbai
 
 ```bash
-python --version
-```
-
-Python 3.9+ is recommended. No additional Python packages are required.
-
-## 3. Seed 25 records in Mumbai
-
-From the project root, set the URL using the actual output:
-
-```bash
-export PRIMARY_URL="http://PASTE_PRIMARY_ALB_DNS_HERE"
-python scripts/seed_primary.py --url "$PRIMARY_URL" --count 25
+python scripts/seed_primary.py --url "$PRIMARY_URL" --count 25 --out results/seed-manifest.csv
 ```
 
 The script checks that:
+
 - the application reports region `ap-south-1`;
 - the database is connected;
 - PostgreSQL is not a read replica;
 - the primary app is not in read-only mode.
 
-It then inserts 25 uniquely tagged synthetic notes and saves their IDs/content/timestamps to `results/seed-manifest.csv`. If the script stops partway through, the successful inserts are still recorded in the manifest. Do not blindly rerun: it will create a new batch. Inspect the manifest first.
+It inserts 25 uniquely tagged synthetic notes and saves their run ID, content,
+client timestamps, and server timestamps to the manifest. If the script stops
+partway through, the successful inserts are still recorded. Do not blindly
+rerun: it will create a new batch. Inspect the manifest first.
 
-## 4. Verify all 25 records replicated to Singapore
+## 3. Verify all records replicated to Singapore
 
 ```bash
-export DR_URL="http://PASTE_DR_ALB_DNS_HERE"
-python scripts/verify_replication.py --url "$DR_URL"
+python scripts/verify_replication.py \
+  --url "$DR_URL" \
+  --manifest results/seed-manifest.csv \
+  --out results/replication-verification.json
 ```
 
-Expected result:
+Expected output ends with `SUCCESS: all seed records are visible in Singapore.`
+If records are missing, wait briefly and rerun (the script exits non-zero and
+prints missing records). Do not promote the replica yet.
 
-```text
-Singapore replica check: 25/25 seed records found.
-SUCCESS: all seed records are visible in Singapore.
+## 4. Optional: timestamped continuous writes for RPO
+
+To measure RPO rather than only seed replication, run a continuous timestamped
+write workload against Mumbai and keep the log:
+
+```bash
+python scripts/continuous_writes.py "$PRIMARY_URL" results/continuous-writes.jsonl 1800
 ```
 
-If it reports missing records, wait briefly and rerun the verification command. Do not promote the replica yet.
+It writes one JSON object per line (`event`, `seq`, `sent_at_utc`, `status`,
+`note_id`, `created_at`, and normalized error `detail`), so failed ALB/HTML
+responses cannot corrupt the log. Start it before the fault and stop it by
+letting the duration expire or by creating the optional stop file.
 
 ## 5. Preserve evidence
 
-```bash
-mkdir -p results/dr-drill
-cp results/seed-manifest.csv results/dr-drill/
-cp results/replication-verification.json results/dr-drill/
-```
-
-These are baseline seed records. For a meaningful RPO measurement, the later drill must also run a continuous, timestamped write workload and log every acknowledged primary write up to the failure. The 25 seed records alone do not establish RPO.
+Keep the manifest, verification JSON, continuous-writes log, and summary/timing
+files under `results/`. The 2026-12-17 drill's dated files are indexed in
+[`results/README.md`](../results/README.md). The current operator procedure is in
+[`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
 
 ## Notes
-- ALB DNS is normally HTTP in this project's configuration; the script uses the URL exactly as provided.
-- Do not put database passwords in these scripts or command lines. The app retrieves the password from SSM Parameter Store using its instance role.
-- The API currently has no authentication. Use it only during this controlled test, do not expose it as a public production API, and do not send sensitive data.
+
+- ALB DNS is normally HTTP in this project's configuration; the script uses the
+  URL exactly as provided.
+- Do not put database passwords in these scripts or command lines. The app
+  retrieves the password from SSM Parameter Store using its instance role.
+- The old direct-`psql` `scripts/seed_primary.sh` / `seed_primary.ps1` scripts
+  were removed because they were superseded by the API-based Python scripts.
+- `scripts/dr/` contains the controlled failover scripts; see its
+  [`README.md`](dr/README.md).

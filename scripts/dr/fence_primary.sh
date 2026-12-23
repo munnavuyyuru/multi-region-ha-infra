@@ -14,8 +14,9 @@
 #      stopped). If AWS refuses because read replicas are still attached,
 #      the script tells you what to do instead.
 #
-# Rollback: see the failback procedure in the Change 1 report. Do NOT simply
-# restart the Mumbai application after a failover — reconcile first.
+# Rollback: see the failback procedure in docs/RUNBOOK.md and
+# scripts/dr/README.md. Do NOT simply restart the Mumbai application after a
+# failover — reconcile first.
 
 set -euo pipefail
 
@@ -71,6 +72,6 @@ Primary is fenced.
   asg    : ${ASG} (desired 0)
   db     : ${DB} (${status})
 
-Do not re-enable the primary until the failback reconciliation in the
-Change 1 report (section 5) has been completed.
+Do not re-enable the primary until the failback reconciliation in
+docs/RUNBOOK.md has been completed.
 EOF

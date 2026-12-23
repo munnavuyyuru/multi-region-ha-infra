@@ -1,4 +1,10 @@
-﻿# DR Drill Evidence Summary
+﻿> **HISTORICAL — superseded by the 2026-12-17 Path A drill.** This December 5
+> drill used an older read-only design and Terraform instance refresh. Its
+> numbers and file descriptions are kept for history only. See
+> `docs/DRILL_2026-12-17.md` for current evidence and `docs/archive/README.md`
+> for known inconsistencies in this document and its CSV.
+
+# DR Drill Evidence Summary
 
 **Test Date:** 2026-12-05
 **Test Duration:** ~20 minutes (06:52 - 07:11 UTC)

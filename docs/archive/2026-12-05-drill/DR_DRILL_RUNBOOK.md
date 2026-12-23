@@ -1,4 +1,10 @@
-﻿# Multi-Region HA Infrastructure - DR Drill Runbook
+﻿> **HISTORICAL — superseded by the 2026-12-17 Path A drill and the SSM-based
+> activation design.** Do not run the commands below against the current
+> Terraform configuration: this runbook edits Terraform variables and uses an
+> ASG instance refresh, which is not how the current failover works. See
+> `docs/RUNBOOK.md` and `scripts/dr/README.md` for the current procedure.
+
+# Multi-Region HA Infrastructure - DR Drill Runbook
 
 ## Overview
 This runbook documents the complete DR drill procedure for the multi-region HA infrastructure (Mumbai primary + Singapore DR) with measurable RTO/RPO.

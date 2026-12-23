@@ -1,5 +1,7 @@
 # Controlled failover scripts
 
+For the end-to-end operator procedure, prerequisites, evidence expectations, and
+failback constraints, start with [`docs/RUNBOOK.md`](../../docs/RUNBOOK.md).
 These three scripts are the only supported way to fail over. Nothing here is
 automatic, and nothing here is called by Terraform.
 
@@ -55,6 +57,8 @@ export DR_ALB_ZONE=$(terraform output -raw dr_alb_zone_id)
 # only needed by switch_traffic.sh
 export ROUTE53_ZONE_ID=<public hosted zone id>
 export ROUTE53_RECORD=app.example.com
+
+cd ..
 ```
 
 Optional overrides: `PRIMARY_REGION`, `PRIMARY_ASG`, `PRIMARY_DB`, `DR_REGION`,
@@ -64,7 +68,9 @@ Optional overrides: `PRIMARY_REGION`, `PRIMARY_ASG`, `PRIMARY_DB`, `DR_REGION`,
 
 There is no automatic failback, and `switch_traffic.sh --to mumbai` refuses to
 run unless Mumbai reports both `is_read_replica: false` and
-`read_only_mode: false`. Before that can be true you must:
+`read_only_mode: false`. (The Route 53 switch path itself has not been exercised
+against live Route 53 in this project; validate it with `--dry-run` first in a
+dedicated drill.) Before a Mumbai failback can be true you must:
 
 1. leave Mumbai fenced;
 2. create a **new** Mumbai database as a cross-region read replica of Singapore
