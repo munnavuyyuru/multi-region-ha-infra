@@ -1,0 +1,11 @@
+== 1/5 DR database status ==
+--------------------------------
+|      DescribeDBInstances     |
++----------------+-------------+
+|  ReplicaSource |   Status    |
++----------------+-------------+
+|  None          |  available  |
++----------------+-------------+
+== 2/5 Activate DR writes ==
+
+aws: [ERROR]: An error occurred (ValidationException) when calling the PutParameter operation: Parameter name must be a fully qualified name.

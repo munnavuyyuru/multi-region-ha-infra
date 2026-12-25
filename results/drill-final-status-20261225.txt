@@ -1,0 +1,7 @@
+Recorded: 2026-12-25T08:41:19Z
+Primary ASG desired: 0
+Primary DB status: stopped
+DR DB status: available
+DR activation parameter: true
+DR replica check: {"checked_at":"2026-12-25T08:41:32.801527+00:00","database":"haapp","is_read_replica":false,"read_only_mode":false,"region":"ap-southeast-1"}
+DR /dr-ready: {"database":"writable","region":"ap-southeast-1","status":"ready"}
