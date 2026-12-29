@@ -12,9 +12,9 @@ predate that workflow, so they only contain the files listed for each date.
 
 ## 2026-12-29 automated planned-failover drill - `drills/20261229/`
 
-The stack was redeployed from empty remote state (`75 added`) and the full
+The stack was redeployed from empty remote state (`75 added`), the full
 automated workflow ran with `./scripts/drills/run_drill.sh --approve
-DRILL-20261229`, exiting `0`.
+DRILL-20261229` and exited `0`, then the stack was destroyed (`75 destroyed`).
 
 - `preflight.json` - all 10 checks passed before any infrastructure change.
 - `seed-manifest.csv` - 25 baseline records inserted through the Mumbai API.
@@ -35,7 +35,7 @@ DRILL-20261229`, exiting `0`.
 
 The report's zero-loss result applies only to this graceful planned fence and
 does not bound RPO for an abrupt regional failure. No Route 53 switch or
-failback was performed. The stack remains deployed in the post-failover state.
+failback was performed.
 
 `drills/20261229-attempt1/` keeps the partial evidence from the first attempt:
 preflight failed before any infrastructure change because native `curl` and

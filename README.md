@@ -6,7 +6,7 @@
 - It runs a Flask notes app in Mumbai (`ap-south-1`) and a warm standby in Singapore (`ap-southeast-1`).
 - Singapore uses an encrypted cross-region Amazon RDS PostgreSQL read replica.
 - Failover is manual and scripted with safety checks. There is no automatic failover or failback.
-- The stack was redeployed from empty state on 29 Dec 2026 for a live automated planned-failover drill. It remains deployed in the post-failover state (Mumbai fenced and stopped, Singapore promoted and active).
+- The stack was redeployed from empty state on 29 Dec 2026 for a live automated planned-failover drill and destroyed after evidence capture. The bootstrap S3 state bucket is kept for redeploy.
 - This is not production infrastructure. Drill evidence is in [`results/`](results/README.md), including the automated [`2026-12-29 report`](results/drills/20261229/report.json), plus historical reports in [`docs/`](docs/DRILL_2026-12-25.md).
 
 ## Contents
@@ -38,7 +38,7 @@
 - **Singapore (DR):** runs the same app against a read replica and serves reads.
 - **Write lock:** Singapore rejects writes until the replica is promoted and DR writes are activated.
 - **Traffic:** Route 53 failover is optional and disabled by default. Drills use the ALB DNS names directly.
-- **Status:** redeployed from empty state and live-tested with the automated drill on 29 Dec 2026; currently deployed in the post-failover state.
+- **Status:** redeployed from empty state and live-tested with the automated drill on 29 Dec 2026, then destroyed after evidence capture.
 
 ## Problem Statement
 
@@ -706,4 +706,5 @@ terraform -chdir=terraform destroy
 - KMS keys enter the normal AWS pending-deletion window before removal.
 - Check that no RDS instances, ALBs, ASGs, NAT gateways, or SSM parameters remain.
 - The 25 Dec 2026 stack was destroyed after evidence capture: `Destroy complete! Resources: 75 destroyed.`
-- The 29 Dec 2026 stack remains deployed in the post-failover state after the automated drill. Run `terraform -chdir=terraform destroy` when it is no longer needed.
+- The 29 Dec 2026 stack was destroyed after the automated drill: `Destroy complete! Resources: 75 destroyed.`
+- Post-destroy checks found no remaining `ha-*` RDS instances, ALBs, ASGs, or `/multi-region-ha` SSM parameters in either region.
