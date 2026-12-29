@@ -202,9 +202,9 @@ resource "aws_launch_template" "app" {
       db_password_parameter   = var.db_password_parameter
       db_read_only            = var.db_read_only
       dr_activation_parameter = var.dr_activation_parameter
-      app_py_gz_b64           = base64gzip(file("${path.module}/../../application/app.py"))
-      index_html_gz_b64       = base64gzip(file("${path.module}/../../application/static/index.html"))
-      requirements_gz_b64     = base64gzip(file("${path.module}/../../application/requirements.txt"))
+      app_py_gz_b64           = base64gzip(file("${path.module}/../../../application/app.py"))
+      index_html_gz_b64       = base64gzip(file("${path.module}/../../../application/static/index.html"))
+      requirements_gz_b64     = base64gzip(file("${path.module}/../../../application/requirements.txt"))
     }
   ))
 

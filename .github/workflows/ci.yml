@@ -56,4 +56,4 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Check shell script syntax
-        run: bash -n scripts/dr/*.sh
+        run: bash -n scripts/dr/*.sh scripts/drills/*.sh

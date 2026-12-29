@@ -1,0 +1,4 @@
+{"at_utc": "2026-12-29T07:21:19.280Z", "event": "drill_started", "detail": "automated planned failover drill started", "date": "20261229", "mode": "planned_failover", "primary_region": "ap-south-1", "dr_region": "ap-southeast-1", "primary_url": "http://ha-primary-alb-225022657.ap-south-1.elb.amazonaws.com", "dr_url": "http://ha-dr-alb-1273811777.ap-southeast-1.elb.amazonaws.com", "primary_asg": "ha-primary-asg", "dr_asg": "ha-dr-asg", "primary_db": "ha-primary-postgres", "dr_db_id": "ha-dr-postgres", "activation_parameter": "/multi-region-ha/dr/active"}
+{"at_utc": "2026-12-29T07:23:10.514Z", "event": "preflight_failed", "status": "error", "detail": "preflight.sh exited with unexpected status 1"}
+{"at_utc": "2026-12-29T07:23:10.966Z", "event": "writer_stopped", "status": "not_started", "detail": "continuous writer was not started"}
+{"at_utc": "2026-12-29T07:23:11.750Z", "event": "drill_failed", "status": "1", "detail": "preflight.sh failed with unexpected status 1"}

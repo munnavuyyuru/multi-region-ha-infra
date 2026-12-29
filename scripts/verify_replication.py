@@ -21,8 +21,9 @@ def get_json(url):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=os.getenv("DR_URL"), help="Singapore ALB base URL")
-    parser.add_argument("--manifest", default="results/seed-manifest.csv")
-    parser.add_argument("--out", default="results/replication-verification.json")
+    drill_date = datetime.now(timezone.utc).strftime("%Y%m%d")
+    parser.add_argument("--manifest", default=f"results/drills/{drill_date}/seed-manifest.csv")
+    parser.add_argument("--out", default=f"results/drills/{drill_date}/replication-verification.json")
     args = parser.parse_args()
     if not args.url:
         parser.error("Provide --url or set DR_URL")

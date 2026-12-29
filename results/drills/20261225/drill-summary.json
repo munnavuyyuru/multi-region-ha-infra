@@ -8,7 +8,7 @@
   "seed_baseline_collected": false,
   "seed_records": 0,
   "seed_replicated": 0,
-  "seed_baseline_note": "No 2026-12-25 seed manifest or replication verification is present in results/; this drill measured continuous-write replication only.",
+  "seed_baseline_note": "No 2026-12-25 seed manifest or replication verification is present in results/drills/20261225/; this drill measured continuous-write replication only.",
   "continuous_acknowledged": 47,
   "continuous_replicated": 47,
   "continuous_failed_503": 520,

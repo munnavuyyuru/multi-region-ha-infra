@@ -48,10 +48,44 @@ export PRIMARY_URL="http://$(terraform -chdir=terraform output -raw primary_alb_
 export DR_URL="http://$(terraform -chdir=terraform output -raw dr_alb_dns_name)"
 ```
 
-## 2. Seed baseline records in Mumbai
+## Automated planned-failover drill
+
+After deployment and review, the days 1-4 workflow runs preflight, seeding,
+replication checks, continuous writes, fencing, promotion, DR activation, final
+state collection, and report generation in one approved command:
 
 ```bash
-python scripts/seed_primary.py --url "$PRIMARY_URL" --count 25 --out results/seed-manifest.csv
+export DRILL_DATE="$(date -u +%Y%m%d)"
+./scripts/drills/run_drill.sh --approve "DRILL-${DRILL_DATE}"
+```
+
+The approval token must match the drill date. `run_drill.sh` refuses to
+overwrite an existing `results/drills/YYYYMMDD/` folder. It never switches
+Route 53 traffic or fails back. See
+[`drills/README.md`](drills/README.md) for environment overrides, evidence
+schemas, exit codes, and failure behavior. The manual steps below remain useful
+for inspecting or running individual stages.
+
+## 2. Run read-only preflight checks
+
+Before inserting any records, run the drill preflight against the deployed stack:
+
+```bash
+export DRILL_DATE="$(date -u +%Y%m%d)"
+export DRILL_DIR="results/drills/${DRILL_DATE}"
+mkdir -p "$DRILL_DIR"
+./scripts/drills/preflight.sh --evidence-dir "$DRILL_DIR"
+```
+
+- It checks AWS credentials, both regions' ASGs and RDS instances, both ALB target groups, Mumbai writability, Singapore's read-replica state, the DR activation parameter, and both app endpoints.
+- It writes `${DRILL_DIR}/preflight.json` and does not change infrastructure or data.
+- It exits `2` if any check fails; do not seed records or start failover until it passes.
+
+## 3. Seed baseline records in Mumbai
+
+```bash
+python scripts/seed_primary.py --url "$PRIMARY_URL" --count 25 \
+  --out "${DRILL_DIR}/seed-manifest.csv"
 ```
 
 The script checks that:
@@ -66,39 +100,47 @@ client timestamps, and server timestamps to the manifest. If the script stops
 partway through, the successful inserts are still recorded. Do not blindly
 rerun: it will create a new batch. Inspect the manifest first.
 
-## 3. Verify all records replicated to Singapore
+## 4. Verify all records replicated to Singapore
 
 ```bash
 python scripts/verify_replication.py \
   --url "$DR_URL" \
-  --manifest results/seed-manifest.csv \
-  --out results/replication-verification.json
+  --manifest "${DRILL_DIR}/seed-manifest.csv" \
+  --out "${DRILL_DIR}/replication-verification.json"
 ```
 
 Expected output ends with `SUCCESS: all seed records are visible in Singapore.`
 If records are missing, wait briefly and rerun (the script exits non-zero and
 prints missing records). Do not promote the replica yet.
 
-## 4. Optional: timestamped continuous writes for RPO
+## 5. Optional: timestamped continuous writes for RPO
 
 To measure RPO rather than only seed replication, run a continuous timestamped
 write workload against Mumbai and keep the log:
 
 ```bash
-python scripts/continuous_writes.py "$PRIMARY_URL" results/continuous-writes.jsonl 1800
+python scripts/continuous_writes.py "$PRIMARY_URL" \
+  "${DRILL_DIR}/continuous-writes.jsonl" 1800 "${DRILL_DIR}/stop-continuous"
 ```
 
-It writes one JSON object per line (`event`, `seq`, `sent_at_utc`, `status`,
-`note_id`, `created_at`, and normalized error `detail`), so failed ALB/HTML
-responses cannot corrupt the log. Start it before the fault and stop it by
-letting the duration expire or by creating the optional stop file.
+It writes one JSON object per line with UTC timestamps. Each `request` event
+records the HTTP status, `acknowledged` or `rejected` outcome, `note_id`,
+`created_at`, `last_success_sequence`, and normalized error detail so failed
+ALB or HTML responses cannot corrupt the log. Start it before the fault and
+stop it by letting the duration expire, by creating the optional stop file, or
+with `SIGINT`/`SIGTERM`. The writer always ends with an `end` event that
+includes request, acknowledged, and rejected counts plus `last_sequence` and
+`last_success_sequence`.
 
-## 5. Preserve evidence
+## 6. Preserve evidence
 
-Keep the manifest, verification JSON, continuous-writes log, and summary/timing
-files under `results/`. The 2026-12-17 drill's dated files are indexed in
-[`results/README.md`](../results/README.md). The current operator procedure is in
-[`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
+Keep the preflight report, manifest, verification JSON, continuous-writes log,
+`events.jsonl`, `final-state.json`, `report.json`, and summary/timing files
+under `results/drills/YYYYMMDD/`. The automated workflow writes all of these
+files; its report generator exits `0` for complete evidence and `3` when
+required evidence is missing. The 2026-12-17 and 2026-12-25 drill folders are
+indexed in [`results/README.md`](../results/README.md). The current operator
+procedure is in [`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
 
 ## Notes
 
@@ -110,3 +152,8 @@ files under `results/`. The 2026-12-17 drill's dated files are indexed in
   were removed because they were superseded by the API-based Python scripts.
 - `scripts/dr/` contains the controlled failover scripts; see its
   [`README.md`](dr/README.md).
+- `scripts/drills/` contains the automated planned-failover drill workflow
+  (days 1-4 implemented and live-verified on 2026-12-29: preflight, reliable
+  writer, orchestrator, metrics collector, and report generator); see its
+  [`README.md`](drills/README.md) and the
+  [`2026-12-29 evidence`](../results/drills/20261229/).

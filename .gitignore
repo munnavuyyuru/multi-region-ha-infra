@@ -22,6 +22,11 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # IDE
 .vscode/
@@ -29,3 +34,21 @@ venv/
 
 # Local graphify index
 graphify-out/
+
+# Local working plan and drill runtime files
+PLAN.MD
+stop-continuous
+*.tmp
+
+# Archived historical drill material kept local only
+docs/archive/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Private keys and credentials
+*.pem
+*.key
+*.p12

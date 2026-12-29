@@ -36,7 +36,8 @@ def main():
     parser.add_argument("--url", default=os.getenv("PRIMARY_URL"), help="Mumbai ALB base URL, e.g. http://my-alb...elb.amazonaws.com")
     parser.add_argument("--count", type=int, default=25, choices=range(20, 31), metavar="20..30")
     parser.add_argument("--interval", type=float, default=0.25, help="Seconds between inserts (default: 0.25)")
-    parser.add_argument("--out", default="results/seed-manifest.csv")
+    drill_date = datetime.now(timezone.utc).strftime("%Y%m%d")
+    parser.add_argument("--out", default=f"results/drills/{drill_date}/seed-manifest.csv")
     args = parser.parse_args()
 
     if not args.url:

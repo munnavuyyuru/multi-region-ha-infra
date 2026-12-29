@@ -5,9 +5,10 @@ primary database/application unavailable or being retired in favour of
 Singapore). It matches the 2026-12-17 drill design: SSM activation parameter +
 manual scripts. It is not a fully automated failover system.
 
-> **Do not run these commands against an empty Terraform state.** The lab
-> infrastructure is currently destroyed. Deploy `terraform/` first and confirm
-> outputs exist.
+> **Do not run these commands against an empty Terraform state or a stack that
+> has already been failed over.** Deploy `terraform/` first, confirm outputs
+> exist, and run `scripts/drills/preflight.sh` to verify both regions are in the
+> expected pre-failover state.
 
 ## Design summary
 

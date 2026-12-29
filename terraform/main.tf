@@ -4,7 +4,7 @@ data "aws_region" "current" {}
 
 # Mumbai primary network
 module "primary_network" {
-  source = "../modules/networking"
+  source = "./modules/networking"
 
   name     = "ha-primary"
   vpc_cidr = "10.0.0.0/16"
@@ -22,7 +22,7 @@ module "primary_network" {
 
 # Singapore disaster recovery network
 module "dr_network" {
-  source = "../modules/networking"
+  source = "./modules/networking"
 
   providers = {
     aws = aws.dr
@@ -44,7 +44,7 @@ module "dr_network" {
 
 
 module "primary_application" {
-  source = "../modules/application"
+  source = "./modules/application"
 
   name               = "ha-primary"
   region_name        = "ap-south-1"
@@ -64,7 +64,7 @@ module "primary_application" {
 }
 
 module "dr_application" {
-  source                  = "../modules/application"
+  source                  = "./modules/application"
   dr_activation_parameter = aws_ssm_parameter.dr_activation.name
 
   providers = {
