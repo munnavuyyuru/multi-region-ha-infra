@@ -1,0 +1,23 @@
+{"at_utc": "2026-12-30T06:53:04.194Z", "event": "drill_started", "detail": "automated abrupt-failure simulation started", "date": "20261230", "mode": "abrupt_failure_simulation", "primary_region": "ap-south-1", "dr_region": "ap-southeast-1", "primary_url": "http://ha-primary-alb-774664443.ap-south-1.elb.amazonaws.com", "dr_url": "http://ha-dr-alb-383693310.ap-southeast-1.elb.amazonaws.com", "primary_asg": "ha-primary-asg", "dr_asg": "ha-dr-asg", "primary_db": "ha-primary-postgres", "dr_db_id": "ha-dr-postgres", "activation_parameter": "/multi-region-ha/dr/active"}
+{"at_utc": "2026-12-30T06:54:13.643Z", "event": "preflight_passed", "detail": "all preflight checks passed"}
+{"at_utc": "2026-12-30T06:54:24.114Z", "event": "baseline_seeded", "detail": "25 baseline records inserted through the Mumbai API", "seed_records": 25, "manifest": "results/drills/20261230-abrupt/seed-manifest.csv"}
+{"at_utc": "2026-12-30T06:54:25.605Z", "event": "replication_verified", "detail": "all 25 baseline records visible on the Singapore replica", "attempts": 1, "report": "results/drills/20261230-abrupt/replication-verification.json"}
+{"at_utc": "2026-12-30T06:54:28.134Z", "event": "writer_started", "detail": "continuous writer running against Mumbai", "pid": 2114, "duration_seconds": 1800, "log": "results/drills/20261230-abrupt/continuous-writes.jsonl"}
+{"at_utc": "2026-12-30T06:54:28.935Z", "event": "last_acknowledged_recorded", "detail": "last acknowledged Mumbai write recorded before failure injection", "seq": 1, "note_id": 26, "created_at": "Wed, 30 Dec 2026 06:54:26 GMT", "sent_at_utc": "2026-12-30T06:54:26.499Z", "completed_at_utc": "2026-12-30T06:54:26.714Z"}
+{"at_utc": "2026-12-30T06:54:29.676Z", "event": "primary_healthy_snapshot", "http_status": 200, "detail": "last known healthy Mumbai primary state before failure injection"}
+{"at_utc": "2026-12-30T06:54:30.074Z", "event": "failure_injected", "detail": "scaled Mumbai ASG to 0 without stopping or fencing the primary RDS instance", "asg": "ha-primary-asg"}
+{"at_utc": "2026-12-30T06:54:47.890Z", "event": "failure_detected", "http_status": 503, "detail": "first failed Mumbai /health probe after failure injection"}
+{"at_utc": "2026-12-30T06:54:49.440Z", "event": "primary_application_unavailable", "http_status": 503, "desired_capacity": 0, "detail": "two consecutive Mumbai /health probes failed and ASG desired capacity is 0"}
+{"at_utc": "2026-12-30T06:54:58.829Z", "event": "replica_state_inspected", "detail": "pre-promotion Singapore replica state written", "path": "results/drills/20261230-abrupt/replica-state-before-promotion.json"}
+{"at_utc": "2026-12-30T06:54:59.182Z", "event": "promotion_started", "detail": "aws rds promote-read-replica --region ap-southeast-1 --db-instance-identifier ha-dr-postgres"}
+{"at_utc": "2026-12-30T06:59:56.088Z", "event": "promotion_ready", "detail": "DR database ha-dr-postgres is available with no replica source", "db_status": "available"}
+{"at_utc": "2026-12-30T06:59:56.515Z", "event": "primary_database_not_stopped", "detail": "primary RDS instance ha-primary-postgres was not stopped or fenced before promotion"}
+{"at_utc": "2026-12-30T06:59:57.149Z", "event": "activation_started", "detail": "running activate_dr.sh against ha-dr-alb-383693310.ap-southeast-1.elb.amazonaws.com"}
+{"at_utc":"2026-12-30T07:00:07.330Z","event":"activation_parameter_set","detail":"set DR activation parameter to true"}
+{"at_utc":"2026-12-30T07:00:08.703Z","event":"activation_completed","detail":"DR activation parameter is true and /dr-ready returned HTTP 200"}
+{"at_utc":"2026-12-30T07:00:09.504Z","event":"dr_canary_write_created","detail":"created canary note failover-canary-20261230T065958Z"}
+{"at_utc":"2026-12-30T07:00:10.489Z","event":"dr_canary_readback_verified","detail":"canary note failover-canary-20261230T065958Z was readable through the DR ALB"}
+{"at_utc": "2026-12-30T07:00:13.943Z", "event": "writer_stopped", "status": "stopped", "detail": "continuous writer stopped (normal); end reason=stop_file", "ended_at_utc": "2026-12-30T07:00:11.534Z", "reason": "stop_file", "requests": 168, "last_sequence": 168, "acknowledged": 10, "rejected": 158, "last_success_sequence": 10}
+{"at_utc": "2026-12-30T07:00:34.731Z", "event": "final_state_collected", "detail": "final-state.json written", "path": "results/drills/20261230-abrupt/final-state.json"}
+{"at_utc": "2026-12-30T07:00:35.923Z", "event": "report_generated", "status": "complete", "detail": "report.json written with complete evidence", "path": "results/drills/20261230-abrupt/report.json"}
+{"at_utc": "2026-12-30T07:00:36.508Z", "event": "drill_completed", "status": "complete", "detail": "abrupt-failure simulation completed", "report": "results/drills/20261230-abrupt/report.json"}

@@ -168,6 +168,43 @@ Expected DR state: `database: connected`, `is_read_replica: false`,
 
 The 2026-12-17 example evidence lives in [`results/`](../results/README.md).
 
+## Abrupt-failure simulation (disposable lab only)
+
+The planned procedure above fences Mumbai before promotion. To measure behaviour
+when the primary becomes unexpectedly unavailable, use the abrupt-failure
+simulation on a freshly deployed disposable stack only:
+
+```bash
+export DRILL_DATE="$(date -u +%Y%m%d)"
+./scripts/drills/run_abrupt_drill.sh --approve "ABRUPT-${DRILL_DATE}"
+```
+
+This is a **controlled approximation**, not a real AWS regional outage:
+
+- It runs preflight, seeds and verifies 25 baseline records, starts the
+  continuous writer, records the last acknowledged write, and captures the last
+  healthy Mumbai `/health` response as `T0`.
+- It scales the Mumbai ASG directly to `0` to cut the application path. It does
+  **not** call `fence_primary.sh` and does **not** stop the primary RDS instance
+  before promotion.
+- The first failed Mumbai `/health` probe is `T1`; two consecutive failed probes
+  with ASG desired capacity `0` are `T2`.
+- It inspects the Singapore replica state immediately before promotion (without
+  waiting for replication to catch up), promotes Singapore (`T3`/`T4`), activates
+  DR writes with `activate_dr.sh` (`T5`), and verifies the canary write (`T6`).
+- It writes evidence to `results/drills/YYYYMMDD-abrupt/`, including
+  `replica-state-before-promotion.json`, and reports RTO as `T6 - T1`, lost
+  acknowledged records, and the last-acknowledged-to-latest-recovered write time
+  difference. It never switches Route 53 traffic or fails back.
+
+**Recovery and cleanup:** the old Mumbai database is stale and may be missing
+acknowledged writes. Do not restart the Mumbai application or route clients to
+it. Preserve the evidence, then destroy the disposable stack
+(`terraform -chdir=terraform destroy`) and redeploy fresh to retry. If a run
+fails partway through, keep the partial evidence folder and destroy the stack
+before redeploying. Because RDS cross-region replication is asynchronous, the
+measured loss applies only to that run and does not bound worst-case RPO.
+
 ## Failback
 
 There is no automatic failback. `switch_traffic.sh --to mumbai` refuses unless

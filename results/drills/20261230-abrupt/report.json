@@ -1,0 +1,162 @@
+{
+  "drill_date": "20261230",
+  "generated_at_utc": "2026-12-30T07:00:35.577Z",
+  "mode": "abrupt_failure_simulation",
+  "test_conditions": {
+    "mode": "abrupt_failure_simulation",
+    "primary_region": "ap-south-1",
+    "dr_region": "ap-southeast-1",
+    "primary_url": "http://ha-primary-alb-774664443.ap-south-1.elb.amazonaws.com",
+    "dr_url": "http://ha-dr-alb-383693310.ap-southeast-1.elb.amazonaws.com",
+    "primary_asg": "ha-primary-asg",
+    "dr_asg": "ha-dr-asg",
+    "primary_db": "ha-primary-postgres",
+    "dr_db_id": "ha-dr-postgres",
+    "activation_parameter": "/multi-region-ha/dr/active",
+    "route53_traffic_switched": false,
+    "failback_performed": false,
+    "seed_run_ids": [
+      "RTO-RPO-SEED-20261230T065414Z-9baff593"
+    ],
+    "seed_manifest_rows": 25,
+    "seed_records_replicated_before_failover": 25,
+    "writer_base_url": "http://ha-primary-alb-774664443.ap-south-1.elb.amazonaws.com",
+    "writer_duration_seconds": 1800,
+    "writer_end_reason": "stop_file",
+    "promotion_started_utc": "2026-12-30T06:54:59.182Z",
+    "promotion_ready_utc": "2026-12-30T06:59:56.088Z",
+    "first_dr_write_utc": "2026-12-30T07:00:09.000Z",
+    "canary_note_id": 67,
+    "canary_content": "failover-canary-20261230T065958Z",
+    "final_primary_asg_desired_capacity": 0,
+    "final_primary_db_status": "available",
+    "final_dr_db_status": "available",
+    "final_dr_db_replica_source": null,
+    "final_dr_activation_value": "true",
+    "final_dr_ready_http_status": 200,
+    "workflow": "automated abrupt-failure simulation (scripts/drills/run_abrupt_drill.sh)",
+    "failure_injection_method": "Mumbai application ASG scaled directly to 0; primary RDS was not stopped or fenced before promotion",
+    "primary_database_stopped_before_promotion": false,
+    "simulation_scope": "controlled application-path failure, not an AWS regional outage",
+    "abrupt_failure_simulated": true,
+    "recovery_cleanup": "Do not restart or route writes to the old Mumbai primary. Keep the evidence and destroy the disposable lab stack with terraform destroy; redeploy fresh to retry.",
+    "fault_injected_utc": "2026-12-30T06:54:30.074Z",
+    "failure_detected_utc": "2026-12-30T06:54:47.890Z",
+    "primary_application_unavailable_utc": "2026-12-30T06:54:49.440Z",
+    "activation_completed_utc": "2026-12-30T07:00:08.703Z",
+    "replica_state_before_promotion": {
+      "inspected_at_utc": "2026-12-30T06:54:58.441Z",
+      "db_status": "available",
+      "db_replica_source": "arn:aws:rds:ap-south-1:786778375183:db:ha-primary-postgres",
+      "is_read_replica": true,
+      "note_count": 35,
+      "latest_note": {
+        "id": 35,
+        "content": "continuous-2026-12-30T06:54:45.522Z-0010",
+        "created_at": "2026-12-30T06:54:45.000Z"
+      }
+    },
+    "notes": "Controlled abrupt-failure simulation: the Mumbai application path was cut and Singapore was promoted without stopping or fencing the primary database first. No Route 53 traffic switch or failback was performed. This is not a real AWS regional outage."
+  },
+  "metrics": {
+    "rto_seconds": 321.11,
+    "rto_minutes": 5.35,
+    "rpo_seconds": 0,
+    "rpo_records_lost": 0,
+    "promotion_duration_seconds": 296.906,
+    "promotion_duration_minutes": 4.95,
+    "failed_requests_total": 158,
+    "failed_requests_by_status": {
+      "503": 158
+    },
+    "acknowledged_writes": 10,
+    "acknowledged_writes_replicated": 10,
+    "acknowledged_writes_lost": 0,
+    "never_accepted_writes": 158,
+    "replication_completeness_percent": 100.0,
+    "first_dr_write_utc": "2026-12-30T07:00:09.000Z",
+    "last_acknowledged_primary_write_utc": "2026-12-30T06:54:45.000Z",
+    "latest_recovered_acknowledged_write_utc": "2026-12-30T06:54:45.000Z",
+    "last_acknowledged_to_first_dr_write_seconds": 324.0,
+    "last_acknowledged_to_first_dr_write_minutes": 5.4,
+    "last_acknowledged_to_latest_recovered_write_seconds": 0.0,
+    "last_acknowledged_to_latest_recovered_write_minutes": 0.0,
+    "lost_acknowledged_note_ids": [],
+    "lost_acknowledged_sequences": []
+  },
+  "evidence_completeness": {
+    "complete": true,
+    "checks": [
+      {
+        "name": "seed_manifest_25_records",
+        "status": "pass",
+        "detail": "25 row(s) in seed-manifest.csv (expected 25)"
+      },
+      {
+        "name": "replication_verification_25_of_25",
+        "status": "pass",
+        "detail": "all_seed_records_replicated=True, replicated_records_found=25, expected_records=25 (expected true and 25/25)"
+      },
+      {
+        "name": "writer_log_start_and_end",
+        "status": "pass",
+        "detail": "start event present=True, end event present=True, requests=168"
+      },
+      {
+        "name": "events_required_markers",
+        "status": "pass",
+        "detail": "All required pre-report markers are present"
+      },
+      {
+        "name": "replica_state_before_promotion_present",
+        "status": "pass",
+        "detail": "inspected_at_utc=2026-12-30T06:54:58.441Z, db_status=available, replica_source=arn:aws:rds:ap-south-1:786778375183:db:ha-primary-postgres, is_read_replica=True"
+      },
+      {
+        "name": "final_state_present",
+        "status": "pass",
+        "detail": "final-state.json is present"
+      }
+    ],
+    "missing": []
+  },
+  "timeline_utc": {
+    "drill_started": "2026-12-30T06:53:04.194Z",
+    "preflight_passed": "2026-12-30T06:54:13.643Z",
+    "baseline_seeded": "2026-12-30T06:54:24.114Z",
+    "replication_verified": "2026-12-30T06:54:25.605Z",
+    "writer_started": "2026-12-30T06:54:28.134Z",
+    "last_acknowledged_recorded": "2026-12-30T06:54:28.935Z",
+    "primary_healthy_snapshot": "2026-12-30T06:54:29.676Z",
+    "failure_injected": "2026-12-30T06:54:30.074Z",
+    "failure_detected": "2026-12-30T06:54:47.890Z",
+    "primary_application_unavailable": "2026-12-30T06:54:49.440Z",
+    "replica_state_inspected": "2026-12-30T06:54:58.829Z",
+    "promotion_started": "2026-12-30T06:54:59.182Z",
+    "promotion_ready": "2026-12-30T06:59:56.088Z",
+    "primary_database_not_stopped": "2026-12-30T06:59:56.515Z",
+    "activation_started": "2026-12-30T06:59:57.149Z",
+    "activation_parameter_set": "2026-12-30T07:00:07.330Z",
+    "activation_completed": "2026-12-30T07:00:08.703Z",
+    "dr_canary_write_created": "2026-12-30T07:00:09.504Z",
+    "dr_canary_readback_verified": "2026-12-30T07:00:10.489Z",
+    "writer_stopped": "2026-12-30T07:00:13.943Z",
+    "final_state_collected": "2026-12-30T07:00:34.731Z"
+  },
+  "caveats": [
+    "This was a controlled abrupt-failure simulation, not a real AWS regional outage. Only the Mumbai application path was cut; the primary RDS instance was not stopped or fenced before promotion.",
+    "RDS cross-region replication is asynchronous; the measured acknowledged-write loss and time gap apply only to this run and do not bound worst-case RPO.",
+    "No Route 53 traffic switch and no failback to Mumbai were performed; the drill used the Singapore ALB DNS name directly.",
+    "158 request(s) failed or were rejected with a status other than 201; these writes were never accepted by the primary and are excluded from acknowledged-write loss and RPO records.",
+    "The Mumbai primary database was still available at final-state collection; do not restart the Mumbai application or route writes there. Keep the evidence and destroy the disposable lab stack with terraform destroy before redeploying."
+  ],
+  "timestamps": {
+    "t0_last_known_healthy_primary_state_utc": "2026-12-30T06:54:29.676Z",
+    "t1_failure_detected_utc": "2026-12-30T06:54:47.890Z",
+    "t2_primary_application_unavailable_utc": "2026-12-30T06:54:49.440Z",
+    "t3_replica_promotion_started_utc": "2026-12-30T06:54:59.182Z",
+    "t4_replica_promotion_completed_utc": "2026-12-30T06:59:56.088Z",
+    "t5_dr_write_activation_completed_utc": "2026-12-30T07:00:08.703Z",
+    "t6_first_successful_dr_canary_write_utc": "2026-12-30T07:00:09.000Z"
+  }
+}

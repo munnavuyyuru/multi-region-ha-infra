@@ -17,8 +17,10 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-MODE = "planned_failover"
-PRE_REPORT_EVENTS = [
+PLANNED_MODE = "planned_failover"
+ABRUPT_MODE = "abrupt_failure_simulation"
+MODE = PLANNED_MODE
+PLANNED_PRE_REPORT_EVENTS = [
     "drill_started",
     "preflight_passed",
     "baseline_seeded",
@@ -30,6 +32,26 @@ PRE_REPORT_EVENTS = [
     "fence_rechecked",
     "activation_started",
     "activation_completed",
+    "writer_stopped",
+    "final_state_collected",
+]
+ABRUPT_PRE_REPORT_EVENTS = [
+    "drill_started",
+    "preflight_passed",
+    "baseline_seeded",
+    "replication_verified",
+    "writer_started",
+    "last_acknowledged_recorded",
+    "primary_healthy_snapshot",
+    "failure_injected",
+    "failure_detected",
+    "primary_application_unavailable",
+    "replica_state_inspected",
+    "promotion_started",
+    "promotion_ready",
+    "activation_started",
+    "activation_completed",
+    "dr_canary_readback_verified",
     "writer_stopped",
     "final_state_collected",
 ]
@@ -189,8 +211,13 @@ def build_report(evidence_dir):
     manifest_rows = read_manifest(evidence_dir / "seed-manifest.csv")
     replication_report = read_json(evidence_dir / "replication-verification.json")
     final_state = read_json(evidence_dir / "final-state.json")
+    replica_state = read_json(evidence_dir / "replica-state-before-promotion.json")
 
     events_list = events or []
+    drill_started_event = first_named_event(events_list, "drill_started") or {}
+    mode = drill_started_event.get("mode") or PLANNED_MODE
+    if mode not in (PLANNED_MODE, ABRUPT_MODE):
+        raise EvidenceError(f"Unsupported drill mode in events.jsonl: {mode}")
     writer_list = writer_events or []
     requests = [event for event in writer_list if event.get("event") == "request"]
     start_event = next((event for event in writer_list if event.get("event") == "start"), None)
@@ -287,10 +314,20 @@ def build_report(evidence_dir):
     fence_started_dt = event_time("fence_started")
     promotion_started_dt = event_time("promotion_started")
     promotion_ready_dt = event_time("promotion_ready")
+    t0_healthy_dt = event_time("primary_healthy_snapshot")
+    t1_failure_detected_dt = event_time("failure_detected")
+    t2_unavailable_dt = event_time("primary_application_unavailable")
+    t5_activation_dt = event_time("activation_completed")
 
-    rto_seconds = seconds_between(first_dr_write_dt, fence_started_dt)
+    if mode == ABRUPT_MODE:
+        rto_seconds = seconds_between(first_dr_write_dt, t1_failure_detected_dt)
+    else:
+        rto_seconds = seconds_between(first_dr_write_dt, fence_started_dt)
     last_ack_to_dr_seconds = seconds_between(first_dr_write_dt, last_acknowledged_dt)
     promotion_seconds = seconds_between(promotion_ready_dt, promotion_started_dt)
+    last_ack_to_recovered_seconds = seconds_between(
+        last_acknowledged_dt, latest_recovered_dt
+    )
 
     if lost_count is None:
         rpo_seconds = None
@@ -355,11 +392,14 @@ def build_report(evidence_dir):
             f"start event present={has_start}, end event present={has_end}, requests={len(requests)}",
         ))
 
+    pre_report_events = (
+        ABRUPT_PRE_REPORT_EVENTS if mode == ABRUPT_MODE else PLANNED_PRE_REPORT_EVENTS
+    )
     present_event_names = {
         event.get("event") for event in events_list if isinstance(event.get("event"), str)
     }
     missing_markers = [
-        name for name in PRE_REPORT_EVENTS if name not in present_event_names
+        name for name in pre_report_events if name not in present_event_names
     ]
     if events is None:
         checks.append(make_check(
@@ -383,6 +423,48 @@ def build_report(evidence_dir):
                 else "Missing markers: " + ", ".join(missing_markers)
             ),
         ))
+
+    if mode == ABRUPT_MODE:
+        if replica_state is None:
+            checks.append(make_check(
+                "replica_state_before_promotion_present",
+                False,
+                "replica-state-before-promotion.json is missing",
+            ))
+        elif not isinstance(replica_state, dict):
+            checks.append(make_check(
+                "replica_state_before_promotion_present",
+                False,
+                "replica-state-before-promotion.json is not a JSON object",
+            ))
+        else:
+            replica_db = replica_state.get("db")
+            replica_check = replica_state.get("replica_check")
+            replica_check_body = (
+                replica_check.get("body") if isinstance(replica_check, dict) else None
+            )
+            is_read_replica = (
+                replica_check_body.get("is_read_replica")
+                if isinstance(replica_check_body, dict)
+                else None
+            )
+            inspected_at = replica_state.get("inspected_at_utc")
+            passed = (
+                isinstance(replica_db, dict)
+                and bool(inspected_at)
+                and bool(replica_db.get("status"))
+                and is_read_replica is True
+            )
+            checks.append(make_check(
+                "replica_state_before_promotion_present",
+                passed,
+                (
+                    f"inspected_at_utc={inspected_at}, "
+                    f"db_status={replica_db.get('status') if isinstance(replica_db, dict) else None}, "
+                    f"replica_source={replica_db.get('replica_source') if isinstance(replica_db, dict) else None}, "
+                    f"is_read_replica={is_read_replica}"
+                ),
+            ))
 
     if final_state is None:
         checks.append(make_check(
@@ -408,7 +490,6 @@ def build_report(evidence_dir):
         check["name"] for check in checks if check["status"] != "pass"
     ]
 
-    drill_started_event = first_named_event(events_list, "drill_started") or {}
     final_dict = final_state if isinstance(final_state, dict) else {}
     mumbai_state = final_dict.get("mumbai")
     if not isinstance(mumbai_state, dict):
@@ -455,9 +536,19 @@ def build_report(evidence_dir):
         parsed_at = parse_timestamp(event.get("at_utc"))
         timeline_utc[name] = format_timestamp(parsed_at) if parsed_at else event.get("at_utc")
 
-    test_conditions = {
-        "mode": MODE,
-        "workflow": "automated planned-failover drill (scripts/drills/run_drill.sh)",
+    failure_injected_dt = event_time("failure_injected")
+    timestamps = {
+        "t0_last_known_healthy_primary_state_utc": format_timestamp(t0_healthy_dt),
+        "t1_failure_detected_utc": format_timestamp(t1_failure_detected_dt),
+        "t2_primary_application_unavailable_utc": format_timestamp(t2_unavailable_dt),
+        "t3_replica_promotion_started_utc": format_timestamp(promotion_started_dt),
+        "t4_replica_promotion_completed_utc": format_timestamp(promotion_ready_dt),
+        "t5_dr_write_activation_completed_utc": format_timestamp(t5_activation_dt),
+        "t6_first_successful_dr_canary_write_utc": format_timestamp(first_dr_write_dt),
+    }
+
+    base_conditions = {
+        "mode": mode,
         "primary_region": (
             drill_started_event.get("primary_region")
             or final_dict.get("primary_region")
@@ -486,11 +577,8 @@ def build_report(evidence_dir):
             drill_started_event.get("activation_parameter")
             or singapore_state.get("activation_parameter")
         ),
-        "fence_method": fence_method,
-        "primary_db_stop_deferred": primary_db_stop_deferred,
         "route53_traffic_switched": False,
         "failback_performed": False,
-        "abrupt_failure_simulated": False,
         "seed_run_ids": seed_run_ids,
         "seed_manifest_rows": len(manifest_rows) if manifest_rows is not None else None,
         "seed_records_replicated_before_failover": (
@@ -503,7 +591,6 @@ def build_report(evidence_dir):
             start_event.get("duration_seconds") if start_event else None
         ),
         "writer_end_reason": end_event.get("reason") if end_event else None,
-        "fence_started_utc": format_timestamp(fence_started_dt),
         "promotion_started_utc": format_timestamp(promotion_started_dt),
         "promotion_ready_utc": format_timestamp(promotion_ready_dt),
         "first_dr_write_utc": format_timestamp(first_dr_write_dt),
@@ -515,11 +602,73 @@ def build_report(evidence_dir):
         "final_dr_db_replica_source": singapore_state.get("db_replica_source"),
         "final_dr_activation_value": singapore_state.get("activation_value"),
         "final_dr_ready_http_status": singapore_state.get("dr_ready_http_status"),
-        "notes": (
-            "Graceful planned failover using ALB DNS names directly. No Route 53 "
-            "traffic switch, failback, or abrupt-failure simulation was performed."
-        ),
     }
+
+    if mode == ABRUPT_MODE:
+        replica_summary = None
+        if isinstance(replica_state, dict):
+            replica_db = replica_state.get("db")
+            if not isinstance(replica_db, dict):
+                replica_db = {}
+            replica_check = replica_state.get("replica_check")
+            replica_check_body = (
+                replica_check.get("body") if isinstance(replica_check, dict) else None
+            )
+            replica_notes = replica_state.get("notes")
+            if not isinstance(replica_notes, dict):
+                replica_notes = {}
+            replica_summary = {
+                "inspected_at_utc": replica_state.get("inspected_at_utc"),
+                "db_status": replica_db.get("status"),
+                "db_replica_source": replica_db.get("replica_source"),
+                "is_read_replica": (
+                    replica_check_body.get("is_read_replica")
+                    if isinstance(replica_check_body, dict)
+                    else None
+                ),
+                "note_count": replica_notes.get("note_count"),
+                "latest_note": replica_notes.get("latest_note"),
+            }
+        test_conditions = {
+            **base_conditions,
+            "workflow": "automated abrupt-failure simulation (scripts/drills/run_abrupt_drill.sh)",
+            "failure_injection_method": (
+                "Mumbai application ASG scaled directly to 0; primary RDS was not "
+                "stopped or fenced before promotion"
+            ),
+            "primary_database_stopped_before_promotion": False,
+            "simulation_scope": "controlled application-path failure, not an AWS regional outage",
+            "abrupt_failure_simulated": True,
+            "recovery_cleanup": (
+                "Do not restart or route writes to the old Mumbai primary. Keep the "
+                "evidence and destroy the disposable lab stack with terraform destroy; "
+                "redeploy fresh to retry."
+            ),
+            "fault_injected_utc": format_timestamp(failure_injected_dt),
+            "failure_detected_utc": format_timestamp(t1_failure_detected_dt),
+            "primary_application_unavailable_utc": format_timestamp(t2_unavailable_dt),
+            "activation_completed_utc": format_timestamp(t5_activation_dt),
+            "replica_state_before_promotion": replica_summary,
+            "notes": (
+                "Controlled abrupt-failure simulation: the Mumbai application path was "
+                "cut and Singapore was promoted without stopping or fencing the primary "
+                "database first. No Route 53 traffic switch or failback was performed. "
+                "This is not a real AWS regional outage."
+            ),
+        }
+    else:
+        test_conditions = {
+            "workflow": "automated planned-failover drill (scripts/drills/run_drill.sh)",
+            **base_conditions,
+            "fence_method": fence_method,
+            "primary_db_stop_deferred": primary_db_stop_deferred,
+            "abrupt_failure_simulated": False,
+            "fence_started_utc": format_timestamp(fence_started_dt),
+            "notes": (
+                "Graceful planned failover using ALB DNS names directly. No Route 53 "
+                "traffic switch, failback, or abrupt-failure simulation was performed."
+            ),
+        }
 
     metrics = {
         "rto_seconds": rto_seconds,
@@ -542,38 +691,78 @@ def build_report(evidence_dir):
         "last_acknowledged_to_first_dr_write_minutes": minutes_from_seconds(
             last_ack_to_dr_seconds
         ),
+        "last_acknowledged_to_latest_recovered_write_seconds": last_ack_to_recovered_seconds,
+        "last_acknowledged_to_latest_recovered_write_minutes": minutes_from_seconds(
+            last_ack_to_recovered_seconds
+        ),
         "lost_acknowledged_note_ids": lost_note_ids,
         "lost_acknowledged_sequences": lost_sequences,
     }
 
-    if lost_count == 0:
-        graceful_result = (
-            "The zero acknowledged-write loss observed here does not prove zero RPO "
-            "during an abrupt regional failure or outage; RDS cross-region "
-            "replication is asynchronous."
-        )
+    if mode == ABRUPT_MODE:
+        caveats = [
+            (
+                "This was a controlled abrupt-failure simulation, not a real AWS "
+                "regional outage. Only the Mumbai application path was cut; the primary "
+                "RDS instance was not stopped or fenced before promotion."
+            ),
+            (
+                "RDS cross-region replication is asynchronous; the measured "
+                "acknowledged-write loss and time gap apply only to this run and do not "
+                "bound worst-case RPO."
+            ),
+            (
+                "No Route 53 traffic switch and no failback to Mumbai were performed; "
+                "the drill used the Singapore ALB DNS name directly."
+            ),
+        ]
     else:
-        graceful_result = (
-            "This graceful planned failover still lost acknowledged writes; the result "
-            "does not bound worst-case RPO during an abrupt regional failure or outage, "
-            "and RDS cross-region replication is asynchronous."
-        )
-    caveats = [
-        (
-            "This was a graceful planned failover with controlled primary fencing. "
-            + graceful_result
-        ),
-        (
-            "No Route 53 traffic switch and no failback to Mumbai were performed; the "
-            "drill used the Singapore ALB DNS name directly."
-        ),
-    ]
+        if lost_count == 0:
+            graceful_result = (
+                "The zero acknowledged-write loss observed here does not prove zero RPO "
+                "during an abrupt regional failure or outage; RDS cross-region "
+                "replication is asynchronous."
+            )
+        else:
+            graceful_result = (
+                "This graceful planned failover still lost acknowledged writes; the result "
+                "does not bound worst-case RPO during an abrupt regional failure or outage, "
+                "and RDS cross-region replication is asynchronous."
+            )
+        caveats = [
+            (
+                "This was a graceful planned failover with controlled primary fencing. "
+                + graceful_result
+            ),
+            (
+                "No Route 53 traffic switch and no failback to Mumbai were performed; the "
+                "drill used the Singapore ALB DNS name directly."
+            ),
+        ]
     if first_dr_write_dt is None:
         caveats.append(
             "The latest failover-canary-* note created_at timestamp is missing or "
             "invalid; RTO and last-acknowledged-to-DR-write values could not be calculated."
         )
-    if fence_started_dt is None:
+    if mode == ABRUPT_MODE:
+        if t0_healthy_dt is None:
+            caveats.append(
+                "The primary_healthy_snapshot (T0) timestamp is missing; the last known "
+                "healthy primary state could not be reported."
+            )
+        if t1_failure_detected_dt is None:
+            caveats.append(
+                "The failure_detected (T1) event timestamp is missing; RTO could not be calculated."
+            )
+        if t2_unavailable_dt is None:
+            caveats.append(
+                "The primary_application_unavailable (T2) event timestamp is missing."
+            )
+        if t5_activation_dt is None:
+            caveats.append(
+                "The activation_completed (T5) event timestamp is missing."
+            )
+    elif fence_started_dt is None:
         caveats.append(
             "The fence_started event timestamp is missing; RTO could not be calculated."
         )
@@ -613,6 +802,13 @@ def build_report(evidence_dir):
             f"{never_accepted_total - len(failed)} request(s) returned HTTP 201 "
             "without a note_id and were treated as not acknowledged."
         )
+    if mode == ABRUPT_MODE and mumbai_state.get("db_status") != "stopped":
+        caveats.append(
+            f"The Mumbai primary database was still {mumbai_state.get('db_status') or 'unknown'} "
+            "at final-state collection; do not restart the Mumbai application or route writes "
+            "there. Keep the evidence and destroy the disposable lab stack with terraform destroy "
+            "before redeploying."
+        )
     for check in checks:
         if check["status"] != "pass":
             caveats.append(
@@ -622,7 +818,7 @@ def build_report(evidence_dir):
     report = {
         "drill_date": drill_started_event.get("date") or evidence_dir.name,
         "generated_at_utc": utc_now(),
-        "mode": MODE,
+        "mode": mode,
         "test_conditions": test_conditions,
         "metrics": metrics,
         "evidence_completeness": {
@@ -633,6 +829,8 @@ def build_report(evidence_dir):
         "timeline_utc": timeline_utc,
         "caveats": caveats,
     }
+    if mode == ABRUPT_MODE:
+        report["timestamps"] = timestamps
     return report, complete
 
 
@@ -647,7 +845,7 @@ def main():
     parser.add_argument(
         "--evidence-dir",
         required=True,
-        help="Drill evidence directory produced by run_drill.sh",
+        help="Drill evidence directory produced by run_drill.sh or run_abrupt_drill.sh",
     )
     args = parser.parse_args()
     evidence_dir = Path(args.evidence_dir)
@@ -665,6 +863,7 @@ def main():
 
     metrics = report["metrics"]
     print(f"Report written: {output}")
+    print(f"Mode: {report['mode']}")
     print(
         f"RTO={metrics['rto_seconds']}s, "
         f"RPO records lost={metrics['rpo_records_lost']}, "

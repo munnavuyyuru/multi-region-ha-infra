@@ -58,7 +58,7 @@
   - PostgreSQL reports `pg_is_in_recovery() = false` (the replica is promoted).
 - Route 53 health checks are monitoring-only. DNS changes only when an operator runs the switch script.
 - Scripts for seed data, replication checks, continuous-write logs, fencing, and DR activation.
-- Automated planned-failover drill orchestration with evidence collection and RTO/RPO report generation, gated by an explicit approval token.
+- Automated planned-failover and controlled abrupt-failure drill orchestration with evidence collection and RTO/RPO report generation, gated by explicit approval tokens.
 - CloudWatch alarms and SNS topics are created, but were not live-tested.
 - GitHub Actions CI checks Terraform, Python, and shell scripts without AWS credentials.
 
@@ -151,12 +151,12 @@ flowchart LR
 ├── results/                Evidence index and dated drill folders
 ├── scripts/                Seed/verify/write scripts and DR tooling
 │   ├── dr/                 fence_primary.sh, activate_dr.sh, switch_traffic.sh
-│   └── drills/             preflight.sh, run_drill.sh, collect_metrics.py, generate_report.py
+│   └── drills/             preflight.sh, run_drill.sh, run_abrupt_drill.sh, inspect_replica.py, collect_metrics.py, generate_report.py
 ├── terraform/              Root stack for both regions
 │   └── modules/
 │       ├── application/    ALB, ASG, IAM role, launch template
 │       └── networking/     VPC, subnets, internet gateway, NAT gateway
-├── tests/                  27 mocked unit tests
+├── tests/                  40 mocked unit tests
 ├── .github/workflows/ci.yml
 └── README.md
 ```
@@ -336,7 +336,7 @@ curl -i -X POST "http://${DR_ALB}/api/notes" \
 - It runs on pushes to `main` and pull requests.
 - It has read-only repository permissions and no AWS credentials.
 - **terraform job:** `terraform fmt -check -recursive`, then `terraform init -backend=false` and `terraform validate` for `bootstrap/` and `terraform/`.
-- **python job:** installs requirements, runs `python -m compileall -q application scripts tests`, runs the 27 unit tests, and checks `bash -n scripts/dr/*.sh scripts/drills/*.sh`.
+- **python job:** installs requirements, runs `python -m compileall -q application scripts tests`, runs the 40 unit tests, and checks `bash -n scripts/dr/*.sh scripts/drills/*.sh`.
 - CI does not run `terraform plan/apply`, log in to AWS, or run a drill.
 - Deployment and failover are manual.
 - These checks passed locally before the 25 Dec commit.
@@ -349,7 +349,7 @@ curl -i -X POST "http://${DR_ALB}/api/notes" \
 - Each region has its own KMS key and SSM SecureString password parameter.
 - RDS is private and not publicly accessible.
 - The DR app stays read-only until the replica is promoted and DR writes are activated.
-- Zero data loss depends on when the primary is fenced. The measured zero-loss result was for a graceful planned fence, not an abrupt failure.
+- Zero data loss depends on when the primary is cut off. The measured zero-loss results came from controlled drills (a graceful planned fence and an application-path failure simulation), not a real AWS regional outage.
 
 ## Failover and Failback
 
@@ -488,8 +488,8 @@ terraform fmt -check -recursive
 terraform -chdir=terraform validate
 ```
 
-- The 27 mocked tests cover health checks, JSON errors, replica write rejection, DR activation rejection, note creation, SSM password caching, continuous writer evidence handling, final-state collection, report calculation and completeness checks, and drill approval/date validation.
-- The tests do not need AWS credentials. The automated drill scripts have also been validated by a live end-to-end `run_drill.sh` run on 29 Dec 2026 against a disposable stack; evidence is in [`results/drills/20261229/`](results/drills/20261229/).
+- The 40 mocked tests cover health checks, JSON errors, replica write rejection, DR activation rejection, note creation, SSM password caching, continuous writer evidence handling, pre-promotion replica inspection, final-state collection, planned and abrupt report calculation and completeness checks, and drill approval/date validation.
+- The tests do not need AWS credentials. The automated drill scripts have also been validated by live end-to-end `run_drill.sh` and `run_abrupt_drill.sh` runs against disposable stacks; evidence is in [`results/drills/20261229/`](results/drills/20261229/) and [`results/drills/20261230-abrupt/`](results/drills/20261230-abrupt/).
 
 ### Preflight Checks
 
@@ -563,7 +563,42 @@ export DRILL_DATE="$(date -u +%Y%m%d)"
 - Exit codes: `0` complete, `2` preflight failed, `3` baseline or replication not verified, `4` failover or activation failed, `1` other error.
 - Details and schemas: [`scripts/drills/README.md`](scripts/drills/README.md).
 
+### Automated Abrupt-Failure Simulation (Days 5-6)
+
+- This is a controlled application-path failure on a disposable lab stack, not a real AWS regional outage.
+- It cuts the Mumbai application path by scaling the ASG directly to `0`, leaves the primary RDS instance running, inspects the Singapore replica, promotes it without waiting for graceful primary shutdown, activates DR writes, and verifies a canary write.
+- It records T0 (last healthy primary), T1 (failure detected), T2 (primary application unavailable), T3 (promotion started), T4 (promotion completed), T5 (activation completed), and T6 (first successful DR canary write). RTO is `T6 - T1`; RPO compares acknowledged writes with recovered Singapore records and reports the time difference between the last acknowledged and latest recovered write.
+
+```bash
+export DRILL_DATE="$(date -u +%Y%m%d)"
+./scripts/drills/run_abrupt_drill.sh --approve "ABRUPT-${DRILL_DATE}"
+```
+
+- Evidence is written to `results/drills/${DRILL_DATE}-abrupt/` and adds `replica-state-before-promotion.json` to the standard evidence set.
+- It never stops or fences the primary database before promotion, switches Route 53 traffic, or fails back. The old Mumbai database is stale; preserve evidence, then destroy the disposable stack and redeploy fresh to retry.
+- Because RDS cross-region replication is asynchronous, measured loss applies only to the run and does not bound worst-case RPO.
+
 ## Results and Evidence
+
+### 30 Dec 2026 Automated Abrupt-Failure Simulation
+
+- **Scope:** controlled application-path failure on a freshly deployed disposable stack, not a real AWS regional outage.
+- **Command:** `./scripts/drills/run_abrupt_drill.sh --approve ABRUPT-20261230`, exit `0`.
+- **Preflight:** all 10 checks passed before any infrastructure change.
+- **Baseline:** 25 records seeded in Mumbai; 25/25 visible on the Singapore replica before failure injection.
+- **Failure injection:** Mumbai ASG scaled directly to `0`; the primary RDS instance was not stopped or fenced before promotion.
+- **Replica state before promotion:** Singapore was still a read replica (`is_read_replica: true`, source `ha-primary-postgres`, status `available`) with 35 notes visible; latest note ID 35 created at `06:54:45Z`.
+- **Continuous workload:** 168 requests total: 10 acknowledged `201` writes and 158 rejected `503` writes after the ASG was cut.
+- **Replication:** 10/10 acknowledged writes recovered after promotion; 0 acknowledged writes lost; 158 rejected writes were never accepted by the primary.
+- **Timeline (UTC):** T0 `06:54:29.676Z`, T1 `06:54:47.890Z`, T2 `06:54:49.440Z`, T3 `06:54:59.182Z`, T4 `06:59:56.088Z`, T5 `07:00:08.703Z`, T6 `07:00:09.000Z`.
+- **Promotion:** T3 to T4, `296.906s` (`4.95 min`).
+- **RTO:** `321.11s` (`5.35 min`), `T6 - T1`.
+- **RPO:** `0` acknowledged records lost and `0s` last-acknowledged-to-latest-recovered difference for this controlled run only; replication completeness `100%`.
+- **Final state:** Mumbai ASG `0` and RDS `available`; Singapore ASG `1`, RDS `available` with no replica source, activation `true`, `/dr-ready` HTTP `200`, canary note ID `67`.
+- **Evidence:** [`results/drills/20261230-abrupt/`](results/drills/20261230-abrupt/) with complete `report.json`, `events.jsonl`, `replica-state-before-promotion.json`, `activate-dr.log`, `final-state.json`, writer log, seed manifest, replication verification, and preflight report.
+- **Route 53 / failback:** not switched or performed.
+- **Cleanup:** stack destroyed (`75 destroyed`); no RDS instances, ALBs, ASGs, or SSM parameters remained in either region, and the bootstrap S3 state bucket was retained.
+- **Caveat:** asynchronous replication means this zero-loss run does not bound worst-case RPO for a real AWS regional outage.
 
 ### 29 Dec 2026 Automated Planned-Failover Drill
 
@@ -579,7 +614,7 @@ export DRILL_DATE="$(date -u +%Y%m%d)"
 - **Fencing:** Mumbai ASG scaled to `0`; the first primary RDS stop was refused while the replica was attached, then completed after promotion.
 - **Final state:** Mumbai ASG `0` and RDS `stopped`; Singapore ASG `1`, RDS `available` with no replica source, activation `true`, `/dr-ready` HTTP `200`, canary note ID `67`.
 - **Evidence:** [`results/drills/20261229/`](results/drills/20261229/) with complete `report.json`, `events.jsonl`, `final-state.json`, writer log, seed manifest, replication verification, and preflight report.
-- **Route 53 / failback:** not switched or performed; abrupt failure was not simulated.
+- **Route 53 / failback:** not switched or performed; abrupt failure was not part of this planned run.
 - **First attempt:** failed at preflight before any infrastructure change because of a Windows Git Bash temporary-path issue with `MSYS_NO_PATHCONV=1`; fixed in `preflight.sh` using `cygpath`, and partial evidence is kept in [`results/drills/20261229-attempt1/`](results/drills/20261229-attempt1/).
 
 ### 25 Dec 2026 Drill (Path A)
@@ -680,7 +715,7 @@ Screenshots contain no passwords, keys, or tokens.
 - No authentication, HTTPS/TLS, custom domain, WAF, rate limiting, or secret rotation.
 - No automatic failover or failback.
 - Route 53 switching and failback are untested against live Route 53.
-- Abrupt regional failure and its RPO are untested.
+- A real AWS regional outage is untested; only a controlled application-path failure simulation was run.
 - CloudWatch alarms and SNS delivery were not live-tested.
 - DR database is single-AZ and DR app runs one instance by default.
 - Not production-ready. There is no availability or recovery guarantee.
@@ -688,7 +723,7 @@ Screenshots contain no passwords, keys, or tokens.
 ## Future Improvements
 
 - Test Route 53 failover and failback end to end.
-- Run an abrupt-failure drill to measure realistic RPO and RTO.
+- Extend the abrupt-failure simulation to real network isolation or database-failure modes.
 - Test failback with row counts, checksums, and reconciliation.
 - Live-test alarms.
 - Add approval-gated CD with AWS OIDC if automated deployment is wanted.

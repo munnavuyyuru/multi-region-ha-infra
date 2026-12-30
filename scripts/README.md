@@ -136,11 +136,14 @@ includes request, acknowledged, and rejected counts plus `last_sequence` and
 
 Keep the preflight report, manifest, verification JSON, continuous-writes log,
 `events.jsonl`, `final-state.json`, `report.json`, and summary/timing files
-under `results/drills/YYYYMMDD/`. The automated workflow writes all of these
-files; its report generator exits `0` for complete evidence and `3` when
-required evidence is missing. The 2026-12-17 and 2026-12-25 drill folders are
-indexed in [`results/README.md`](../results/README.md). The current operator
-procedure is in [`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
+under `results/drills/YYYYMMDD/` (planned) or
+`results/drills/YYYYMMDD-abrupt/` (abrupt simulation, plus
+`replica-state-before-promotion.json` and `activate-dr.log`). The automated
+workflows write all of these files; the report generator exits `0` for complete
+evidence and `3` when required evidence is missing. The 2026-12-17 and
+2026-12-25 drill folders are indexed in
+[`results/README.md`](../results/README.md). The current operator procedure is
+in [`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
 
 ## Notes
 
@@ -152,8 +155,10 @@ procedure is in [`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
   were removed because they were superseded by the API-based Python scripts.
 - `scripts/dr/` contains the controlled failover scripts; see its
   [`README.md`](dr/README.md).
-- `scripts/drills/` contains the automated planned-failover drill workflow
-  (days 1-4 implemented and live-verified on 2026-12-29: preflight, reliable
-  writer, orchestrator, metrics collector, and report generator); see its
-  [`README.md`](drills/README.md) and the
-  [`2026-12-29 evidence`](../results/drills/20261229/).
+- `scripts/drills/` contains the automated planned-failover and
+  abrupt-failure simulation workflows (days 1-6 implemented and live-verified
+  on 2026-12-29 and 2026-12-30: preflight, reliable writer, orchestrators,
+  replica inspection, metrics collector, and report generator); see its
+  [`README.md`](drills/README.md), the
+  [`2026-12-29 planned evidence`](../results/drills/20261229/), and the
+  [`2026-12-30 abrupt evidence`](../results/drills/20261230-abrupt/).

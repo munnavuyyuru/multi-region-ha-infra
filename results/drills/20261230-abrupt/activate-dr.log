@@ -1,0 +1,21 @@
+== 1/5 DR database status ==
+--------------------------------
+|      DescribeDBInstances     |
++----------------+-------------+
+|  ReplicaSource |   Status    |
++----------------+-------------+
+|  None          |  available  |
++----------------+-------------+
+== 2/5 Activate DR writes ==
+Activation set to true.
+== 3/5 Wait for /dr-ready ==
+== 4/5 Canary write through the DR ALB ==
+{"content":"failover-canary-20261230T065958Z","created_at":"Wed, 30 Dec 2026 07:00:09 GMT","id":67}
+== 5/5 Verify the canary is readable ==
+
+DR is activated and write-verified.
+  canary : failover-canary-20261230T065958Z
+  param  : /multi-region-ha/dr/active = true
+
+Traffic has NOT been switched. Next step (with explicit approval):
+  switch_traffic.sh --to dr --approve SWITCH-TO-SINGAPORE

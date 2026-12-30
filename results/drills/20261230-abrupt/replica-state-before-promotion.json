@@ -1,0 +1,67 @@
+{
+  "inspected_at_utc": "2026-12-30T06:54:58.441Z",
+  "dr_region": "ap-southeast-1",
+  "dr_db_id": "ha-dr-postgres",
+  "db": {
+    "identifier": "ha-dr-postgres",
+    "status": "available",
+    "replica_source": "arn:aws:rds:ap-south-1:786778375183:db:ha-primary-postgres",
+    "availability_zone": "ap-southeast-1a",
+    "latest_restorable_time": null
+  },
+  "replica_check": {
+    "http_status": 200,
+    "body": {
+      "checked_at": "2026-12-30T06:54:58.219727+00:00",
+      "database": "haapp",
+      "is_read_replica": true,
+      "read_only_mode": true,
+      "region": "ap-southeast-1"
+    }
+  },
+  "notes": {
+    "note_count": 35,
+    "note_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "latest_note": {
+      "id": 35,
+      "content": "continuous-2026-12-30T06:54:45.522Z-0010",
+      "created_at": "2026-12-30T06:54:45.000Z"
+    }
+  }
+}

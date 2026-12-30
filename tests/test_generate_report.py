@@ -354,6 +354,239 @@ class GenerateReportTestCase(unittest.TestCase):
             rc = self.run_main()
         self.assertEqual(rc, 1)
 
+    def base_abrupt_events(self, missing=None):
+        events = [
+            {
+                "at_utc": "2026-12-30T08:00:00.000Z",
+                "event": "drill_started",
+                "date": "20261230",
+                "mode": "abrupt_failure_simulation",
+                "primary_region": "ap-south-1",
+                "dr_region": "ap-southeast-1",
+                "primary_url": "http://primary.example.test",
+                "dr_url": "http://dr.example.test",
+                "primary_asg": "ha-primary-asg",
+                "dr_asg": "ha-dr-asg",
+                "primary_db": "ha-primary-postgres",
+                "dr_db_id": "ha-dr-postgres",
+                "activation_parameter": "/multi-region-ha/dr/active",
+            },
+            {"at_utc": "2026-12-30T08:00:10.000Z", "event": "preflight_passed"},
+            {"at_utc": "2026-12-30T08:00:20.000Z", "event": "baseline_seeded"},
+            {"at_utc": "2026-12-30T08:00:30.000Z", "event": "replication_verified"},
+            {"at_utc": "2026-12-30T08:00:40.000Z", "event": "writer_started"},
+            {"at_utc": "2026-12-30T08:00:45.000Z", "event": "last_acknowledged_recorded"},
+            {
+                "at_utc": "2026-12-30T08:00:50.000Z",
+                "event": "primary_healthy_snapshot",
+                "http_status": 200,
+            },
+            {"at_utc": "2026-12-30T08:01:00.000Z", "event": "failure_injected"},
+            {
+                "at_utc": "2026-12-30T08:01:20.000Z",
+                "event": "failure_detected",
+                "http_status": 503,
+            },
+            {
+                "at_utc": "2026-12-30T08:01:22.000Z",
+                "event": "primary_application_unavailable",
+                "http_status": 503,
+                "desired_capacity": 0,
+            },
+            {"at_utc": "2026-12-30T08:01:23.000Z", "event": "replica_state_inspected"},
+            {"at_utc": "2026-12-30T08:02:00.000Z", "event": "promotion_started"},
+            {"at_utc": "2026-12-30T08:07:00.000Z", "event": "promotion_ready"},
+            {"at_utc": "2026-12-30T08:07:01.000Z", "event": "primary_database_not_stopped"},
+            {"at_utc": "2026-12-30T08:08:30.000Z", "event": "activation_started"},
+            {"at_utc": "2026-12-30T08:09:10.000Z", "event": "activation_completed"},
+            {"at_utc": "2026-12-30T08:09:20.000Z", "event": "dr_canary_write_created"},
+            {
+                "at_utc": "2026-12-30T08:09:25.000Z",
+                "event": "dr_canary_readback_verified",
+            },
+            {"at_utc": "2026-12-30T08:10:00.000Z", "event": "writer_stopped"},
+            {"at_utc": "2026-12-30T08:10:05.000Z", "event": "final_state_collected"},
+        ]
+        if missing:
+            events = [event for event in events if event["event"] != missing]
+        return events
+
+    def base_abrupt_final_state(self, recovered_ids=None):
+        final_state = self.base_final_state(recovered_ids)
+        final_state["mumbai"]["db_status"] = "available"
+        final_state["latest_failover_canary"] = {
+            "id": 300,
+            "content": "failover-canary-20261230T080830Z",
+            "created_at": "2026-12-30T08:09:20.000Z",
+        }
+        return final_state
+
+    def write_abrupt_evidence(
+        self,
+        recovered_ids=None,
+        include_replica=True,
+        missing_event=None,
+    ):
+        self.write_manifest()
+        self.write_jsonl(
+            "events.jsonl", self.base_abrupt_events(missing=missing_event)
+        )
+        self.write_jsonl("continuous-writes.jsonl", self.base_writer_events())
+        self.write_json("replication-verification.json", {
+            "checked_at_utc": "2026-12-30T08:00:30.000Z",
+            "expected_records": 25,
+            "replicated_records_found": 25,
+            "all_seed_records_replicated": True,
+            "run_ids": ["RTO-RPO-SEED-TEST"],
+        })
+        if include_replica:
+            self.write_json("replica-state-before-promotion.json", {
+                "inspected_at_utc": "2026-12-30T08:01:23.000Z",
+                "dr_region": "ap-southeast-1",
+                "dr_db_id": "ha-dr-postgres",
+                "db": {
+                    "identifier": "ha-dr-postgres",
+                    "status": "available",
+                    "replica_source": "ha-primary-postgres",
+                },
+                "replica_check": {
+                    "http_status": 200,
+                    "body": {
+                        "region": "ap-southeast-1",
+                        "is_read_replica": True,
+                        "read_only_mode": True,
+                    },
+                },
+                "notes": {
+                    "note_count": 27,
+                    "note_ids": list(range(1, 28)),
+                    "latest_note": {
+                        "id": 27,
+                        "content": "latest seed note",
+                        "created_at": "2026-12-30T08:00:25.000Z",
+                    },
+                },
+            })
+        self.write_json("final-state.json", self.base_abrupt_final_state(recovered_ids))
+
+    def test_abrupt_complete_report_uses_failure_detected_for_rto(self):
+        self.write_abrupt_evidence()
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = self.run_main()
+
+        self.assertEqual(rc, 0)
+        report = self.read_report()
+        self.assertEqual(report["mode"], "abrupt_failure_simulation")
+        timestamps = report["timestamps"]
+        self.assertEqual(
+            timestamps["t0_last_known_healthy_primary_state_utc"],
+            "2026-12-30T08:00:50.000Z",
+        )
+        self.assertEqual(
+            timestamps["t1_failure_detected_utc"], "2026-12-30T08:01:20.000Z"
+        )
+        self.assertEqual(
+            timestamps["t4_replica_promotion_completed_utc"],
+            "2026-12-30T08:07:00.000Z",
+        )
+        self.assertEqual(
+            timestamps["t5_dr_write_activation_completed_utc"],
+            "2026-12-30T08:09:10.000Z",
+        )
+        self.assertEqual(
+            timestamps["t6_first_successful_dr_canary_write_utc"],
+            "2026-12-30T08:09:20.000Z",
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["rto_seconds"], 480.0)
+        self.assertEqual(metrics["rto_minutes"], 8.0)
+        self.assertEqual(metrics["promotion_duration_seconds"], 300.0)
+        self.assertEqual(metrics["rpo_records_lost"], 0)
+        self.assertEqual(metrics["rpo_seconds"], 0)
+        self.assertEqual(
+            metrics["last_acknowledged_to_latest_recovered_write_seconds"], 0
+        )
+        conditions = report["test_conditions"]
+        self.assertTrue(conditions["abrupt_failure_simulated"])
+        self.assertFalse(conditions["primary_database_stopped_before_promotion"])
+        self.assertIn("not an AWS regional outage", conditions["simulation_scope"])
+        self.assertIn("terraform destroy", conditions["recovery_cleanup"])
+        self.assertEqual(
+            conditions["replica_state_before_promotion"]["db_status"], "available"
+        )
+        self.assertTrue(
+            conditions["replica_state_before_promotion"]["is_read_replica"]
+        )
+        completeness = report["evidence_completeness"]
+        self.assertTrue(completeness["complete"])
+        self.assertEqual(completeness["missing"], [])
+        self.assertEqual(len(completeness["checks"]), 6)
+        self.assertTrue(any(
+            "controlled abrupt-failure simulation" in caveat
+            for caveat in report["caveats"]
+        ))
+        self.assertTrue(any(
+            "asynchronous" in caveat for caveat in report["caveats"]
+        ))
+        self.assertTrue(any(
+            "Mumbai primary database was still available" in caveat
+            for caveat in report["caveats"]
+        ))
+
+    def test_abrupt_lost_writes_report_rpo_records_and_time_gap(self):
+        self.write_abrupt_evidence(recovered_ids=[101])
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = self.run_main()
+
+        self.assertEqual(rc, 0)
+        report = self.read_report()
+        metrics = report["metrics"]
+        self.assertEqual(metrics["rto_seconds"], 480.0)
+        self.assertEqual(metrics["acknowledged_writes"], 2)
+        self.assertEqual(metrics["acknowledged_writes_replicated"], 1)
+        self.assertEqual(metrics["acknowledged_writes_lost"], 1)
+        self.assertEqual(metrics["rpo_records_lost"], 1)
+        self.assertEqual(metrics["rpo_seconds"], 22.0)
+        self.assertEqual(
+            metrics["last_acknowledged_to_latest_recovered_write_seconds"], 22.0
+        )
+        self.assertEqual(metrics["replication_completeness_percent"], 50.0)
+        self.assertEqual(metrics["lost_acknowledged_note_ids"], [102])
+        self.assertEqual(metrics["lost_acknowledged_sequences"], [2])
+
+    def test_abrupt_missing_replica_snapshot_marks_report_incomplete(self):
+        self.write_abrupt_evidence(include_replica=False)
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = self.run_main()
+
+        self.assertEqual(rc, 3)
+        report = self.read_report()
+        self.assertFalse(report["evidence_completeness"]["complete"])
+        self.assertIn(
+            "replica_state_before_promotion_present",
+            report["evidence_completeness"]["missing"],
+        )
+
+    def test_abrupt_missing_required_marker_marks_report_incomplete(self):
+        self.write_abrupt_evidence(missing_event="failure_detected")
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = self.run_main()
+
+        self.assertEqual(rc, 3)
+        report = self.read_report()
+        self.assertFalse(report["evidence_completeness"]["complete"])
+        self.assertIn(
+            "events_required_markers", report["evidence_completeness"]["missing"]
+        )
+        self.assertIsNone(report["metrics"]["rto_seconds"])
+        self.assertTrue(any(
+            "failure_detected" in caveat for caveat in report["caveats"]
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()
