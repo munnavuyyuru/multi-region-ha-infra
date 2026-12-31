@@ -1,0 +1,17 @@
+{"at_utc": "2026-12-31T07:26:25.830Z", "event": "drill_started", "detail": "automated planned failover drill started", "date": "20261231", "mode": "planned_failover", "primary_region": "ap-south-1", "dr_region": "ap-southeast-1", "primary_url": "http://ha-primary-alb-1564620320.ap-south-1.elb.amazonaws.com", "dr_url": "http://ha-dr-alb-178599473.ap-southeast-1.elb.amazonaws.com", "primary_asg": "ha-primary-asg", "dr_asg": "ha-dr-asg", "primary_db": "ha-primary-postgres", "dr_db_id": "ha-dr-postgres", "activation_parameter": "/multi-region-ha/dr/active"}
+{"at_utc": "2026-12-31T07:27:17.785Z", "event": "preflight_passed", "detail": "all preflight checks passed"}
+{"at_utc": "2026-12-31T07:27:28.557Z", "event": "baseline_seeded", "detail": "25 baseline records inserted through the Mumbai API", "seed_records": 25, "manifest": "results/drills/20261231/seed-manifest.csv"}
+{"at_utc": "2026-12-31T07:27:30.011Z", "event": "replication_verified", "detail": "all 25 baseline records visible on the Singapore replica", "attempts": 1, "report": "results/drills/20261231/replication-verification.json"}
+{"at_utc": "2026-12-31T07:27:31.656Z", "event": "writer_started", "detail": "continuous writer running against Mumbai", "pid": 1125, "duration_seconds": 1800, "log": "results/drills/20261231/continuous-writes.jsonl"}
+{"at_utc": "2026-12-31T07:27:31.757Z", "event": "fence_started", "detail": "scaling Mumbai ASG to 0 and attempting to stop the primary RDS instance"}
+{"at_utc": "2026-12-31T07:27:44.183Z", "event": "primary_db_stop_deferred", "deferred": true, "detail": "fence_primary.sh exited 1; Mumbai ASG is at 0 and primary RDS stop was deferred until after promotion"}
+{"at_utc": "2026-12-31T07:27:48.757Z", "event": "primary_writes_rejected", "detail": "writer log shows rejected 503 writes after fencing"}
+{"at_utc": "2026-12-31T07:27:48.952Z", "event": "promotion_started", "detail": "aws rds promote-read-replica --region ap-southeast-1 --db-instance-identifier ha-dr-postgres"}
+{"at_utc": "2026-12-31T07:32:52.717Z", "event": "promotion_ready", "detail": "DR database ha-dr-postgres is available with no replica source", "db_status": "available"}
+{"at_utc": "2026-12-31T07:41:40.636Z", "event": "fence_rechecked", "detail": "primary database ha-primary-postgres status is stopped", "primary_db_status": "stopped"}
+{"at_utc": "2026-12-31T07:41:40.798Z", "event": "activation_started", "detail": "running activate_dr.sh against ha-dr-alb-178599473.ap-southeast-1.elb.amazonaws.com"}
+{"at_utc": "2026-12-31T07:41:54.776Z", "event": "activation_completed", "detail": "DR activation set to true and failover canary write verified"}
+{"at_utc": "2026-12-31T07:41:56.790Z", "event": "writer_stopped", "status": "stopped", "detail": "continuous writer stopped (normal); end reason=stop_file", "ended_at_utc": "2026-12-31T07:41:55.161Z", "reason": "stop_file", "requests": 417, "last_sequence": 417, "acknowledged": 8, "rejected": 409, "last_success_sequence": 8}
+{"at_utc": "2026-12-31T07:42:17.350Z", "event": "final_state_collected", "detail": "final-state.json written", "path": "results/drills/20261231/final-state.json"}
+{"at_utc": "2026-12-31T07:42:18.575Z", "event": "report_generated", "status": "complete", "detail": "report.json written with complete evidence", "path": "results/drills/20261231/report.json"}
+{"at_utc": "2026-12-31T07:42:19.055Z", "event": "drill_completed", "status": "complete", "detail": "planned failover drill completed", "report": "results/drills/20261231/report.json"}

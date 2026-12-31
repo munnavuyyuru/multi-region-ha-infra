@@ -1,0 +1,171 @@
+module.primary_network.data.aws_availability_zones.available: Reading...
+aws_ssm_parameter.db_password: Refreshing state... [id=/multi-region-ha/database/password]
+module.primary_application.data.aws_ami.amazon_linux: Reading...
+data.aws_caller_identity.current: Reading...
+aws_sns_topic.primary_alerts: Refreshing state... [id=arn:aws:sns:ap-south-1:786778375183:ha-primary-alerts]
+module.primary_network.aws_vpc.main: Refreshing state... [id=vpc-032f19ce6375375bc]
+module.primary_network.aws_eip.nat: Refreshing state... [id=eipalloc-01965dcb5a56b11c8]
+data.aws_region.current: Reading...
+aws_kms_key.primary_db: Refreshing state... [id=06baa3c4-e8cc-4b57-aebc-58580506b1cf]
+module.primary_application.aws_iam_role.ec2: Refreshing state... [id=ha-primary-ec2-role]
+data.aws_region.current: Read complete after 0s [id=ap-south-1]
+data.aws_caller_identity.current: Read complete after 0s [id=786778375183]
+module.dr_application.data.aws_ami.amazon_linux: Reading...
+aws_sns_topic.dr_alerts: Refreshing state... [id=arn:aws:sns:ap-southeast-1:786778375183:ha-dr-alerts]
+module.primary_network.data.aws_availability_zones.available: Read complete after 0s [id=ap-south-1]
+module.dr_network.data.aws_availability_zones.available: Reading...
+module.dr_network.aws_eip.nat: Refreshing state... [id=eipalloc-06315d9b0b264eea7]
+aws_kms_key.dr_db: Refreshing state... [id=432944fd-b39e-4869-967a-967df8b1f30d]
+aws_ssm_parameter.dr_activation: Refreshing state... [id=/multi-region-ha/dr/active]
+aws_ssm_parameter.dr_db_password: Refreshing state... [id=/multi-region-ha/database/password]
+module.dr_network.data.aws_availability_zones.available: Read complete after 0s [id=ap-southeast-1]
+module.dr_application.aws_iam_role.ec2: Refreshing state... [id=ha-dr-ec2-role]
+module.primary_application.data.aws_ami.amazon_linux: Read complete after 0s [id=ami-095ce49368f12e811]
+module.dr_network.aws_vpc.main: Refreshing state... [id=vpc-04c611269caea959b]
+aws_sns_topic_policy.primary_alerts: Refreshing state... [id=arn:aws:sns:ap-south-1:786778375183:ha-primary-alerts]
+aws_kms_alias.primary_db: Refreshing state... [id=alias/ha-primary-db]
+aws_sns_topic_policy.dr_alerts: Refreshing state... [id=arn:aws:sns:ap-southeast-1:786778375183:ha-dr-alerts]
+module.primary_network.aws_subnet.private[1]: Refreshing state... [id=subnet-0fe2ac4fbea85c852]
+module.primary_network.aws_subnet.private[0]: Refreshing state... [id=subnet-04a178440b964c2cc]
+module.primary_network.aws_subnet.public[1]: Refreshing state... [id=subnet-0b0dadba51eb4c803]
+module.primary_network.aws_subnet.public[0]: Refreshing state... [id=subnet-0229c67a75d63e8db]
+module.primary_network.aws_route_table.public: Refreshing state... [id=rtb-091430a67a99c3bac]
+module.primary_network.aws_route_table.private: Refreshing state... [id=rtb-0edd978f175e511e1]
+module.primary_network.aws_internet_gateway.main: Refreshing state... [id=igw-01b57ddf504d0056d]
+module.primary_application.aws_lb_target_group.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:786778375183:targetgroup/ha-primary-tg/7a11dba2b60dd965]
+module.primary_application.aws_security_group.alb: Refreshing state... [id=sg-0c93f6a3adade11e7]
+aws_kms_alias.dr_db: Refreshing state... [id=alias/ha-dr-db]
+module.primary_network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-046820b8ca93a8c42]
+module.primary_network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-08487390054ac8158]
+aws_db_subnet_group.primary: Refreshing state... [id=ha-primary-db-subnet-group]
+module.dr_application.data.aws_ami.amazon_linux: Read complete after 1s [id=ami-001b68c0b9253f201]
+module.primary_network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-081e2ef4667d83028]
+module.primary_network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-083e25ca26fe16c93]
+module.primary_network.aws_route.public_internet: Refreshing state... [id=r-rtb-091430a67a99c3bac1080289494]
+module.primary_network.aws_nat_gateway.main: Refreshing state... [id=nat-02087e417397f163a]
+module.primary_application.aws_security_group.app: Refreshing state... [id=sg-08f810e8dc77226ed]
+module.primary_application.aws_lb.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:786778375183:loadbalancer/app/ha-primary-alb/9c1254f366aa14b5]
+module.primary_network.aws_route.private_nat: Refreshing state... [id=r-rtb-0edd978f175e511e11080289494]
+aws_security_group.primary_db: Refreshing state... [id=sg-07935e46b63624512]
+aws_db_instance.primary: Refreshing state... [id=db-JM6R5J53O2YV6MU5XCWG5RZAJE]
+aws_cloudwatch_metric_alarm.primary_alb_5xx: Refreshing state... [id=ha-primary-alb-5xx-high]
+module.primary_application.aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:786778375183:listener/app/ha-primary-alb/9c1254f366aa14b5/6879b54eb44cfc1a]
+aws_cloudwatch_metric_alarm.primary_db_cpu_high: Refreshing state... [id=ha-primary-db-cpu-high]
+module.dr_network.aws_internet_gateway.main: Refreshing state... [id=igw-085f7ff23d546918e]
+module.dr_network.aws_subnet.private[0]: Refreshing state... [id=subnet-0428235b97251c3f0]
+module.dr_network.aws_subnet.private[1]: Refreshing state... [id=subnet-0a7aad8072c4807d0]
+module.dr_network.aws_subnet.public[1]: Refreshing state... [id=subnet-0ec81f276bfc3b310]
+module.dr_network.aws_route_table.private: Refreshing state... [id=rtb-00ee803b4e52cfe94]
+module.dr_network.aws_subnet.public[0]: Refreshing state... [id=subnet-05032306826141c10]
+module.dr_network.aws_route_table.public: Refreshing state... [id=rtb-09017a0367ce1c8af]
+module.dr_application.aws_security_group.alb: Refreshing state... [id=sg-0a11521e4f1e02760]
+module.dr_application.aws_lb_target_group.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:targetgroup/ha-dr-tg/011a6a2180d5030b]
+module.dr_network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-075efb2bbb3e957f4]
+module.dr_network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-0654fba9ceef95c70]
+aws_db_subnet_group.dr: Refreshing state... [id=ha-dr-db-subnet-group]
+module.primary_application.aws_iam_instance_profile.ec2: Refreshing state... [id=ha-primary-instance-profile]
+module.primary_application.aws_iam_role_policy_attachment.ssm: Refreshing state... [id=ha-primary-ec2-role/arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore]
+module.primary_application.aws_iam_role_policy.ssm_parameter: Refreshing state... [id=ha-primary-ec2-role:ha-primary-ssm-parameter]
+module.dr_network.aws_route.public_internet: Refreshing state... [id=r-rtb-09017a0367ce1c8af1080289494]
+module.dr_application.aws_security_group.app: Refreshing state... [id=sg-0d109fe8dc1ecad58]
+module.dr_network.aws_nat_gateway.main: Refreshing state... [id=nat-03b8b776a0cc8e3bb]
+module.dr_network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-03f15b47c2f0242e4]
+module.dr_network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-066209b53887e8e61]
+module.dr_network.aws_route.private_nat: Refreshing state... [id=r-rtb-00ee803b4e52cfe941080289494]
+module.dr_application.aws_lb.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:loadbalancer/app/ha-dr-alb/36611724d8aa04d3]
+aws_security_group.dr_db: Refreshing state... [id=sg-031848eaf7246ea44]
+aws_db_instance.dr_replica: Refreshing state... [id=db-QAUXFE6FZHAKA3VCSLLCEUPFFE]
+module.dr_application.aws_iam_instance_profile.ec2: Refreshing state... [id=ha-dr-instance-profile]
+module.dr_application.aws_iam_role_policy.ssm_parameter: Refreshing state... [id=ha-dr-ec2-role:ha-dr-ssm-parameter]
+module.dr_application.aws_iam_role_policy_attachment.ssm: Refreshing state... [id=ha-dr-ec2-role/arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore]
+module.dr_application.aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:listener/app/ha-dr-alb/36611724d8aa04d3/ac456d34d393eb66]
+aws_cloudwatch_metric_alarm.dr_alb_5xx: Refreshing state... [id=ha-dr-alb-5xx-high]
+aws_cloudwatch_metric_alarm.dr_db_replica_lag: Refreshing state... [id=ha-dr-db-replica-lag-high]
+aws_db_instance.failback_replica[0]: Refreshing state... [id=db-MXHRHXISQ6LKTHNBK2R444EMJE]
+module.primary_application.aws_launch_template.app: Refreshing state... [id=lt-029dd0f0024e86f16]
+module.primary_application.aws_autoscaling_group.app: Refreshing state... [id=ha-primary-asg]
+module.dr_application.aws_launch_template.app: Refreshing state... [id=lt-0fa2ab620be87e5bf]
+module.dr_application.aws_autoscaling_group.app: Refreshing state... [id=ha-dr-asg]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # module.primary_application.aws_autoscaling_group.app will be updated in-place
+  ~ resource "aws_autoscaling_group" "app" {
+      ~ desired_capacity                 = 0 -> 2
+        id                               = "ha-primary-asg"
+      ~ min_size                         = 0 -> 2
+        name                             = "ha-primary-asg"
+        # (30 unchanged attributes hidden)
+
+        # (6 unchanged blocks hidden)
+    }
+
+  # module.primary_application.aws_launch_template.app will be updated in-place
+  ~ resource "aws_launch_template" "app" {
+        id                                   = "lt-029dd0f0024e86f16"
+      ~ image_id                             = "ami-0960c2f9139091f16" -> "ami-095ce49368f12e811"
+      ~ latest_version                       = 6 -> (known after apply)
+        name                                 = "ha-primary-da90f37ae3a0fecec47a8552bc"
+        tags                                 = {
+            "Name" = "ha-primary-launch-template"
+        }
+        # (17 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 2 to change, 0 to destroy.
+module.primary_application.aws_launch_template.app: Modifying... [id=lt-029dd0f0024e86f16]
+module.primary_application.aws_launch_template.app: Modifications complete after 6s [id=lt-029dd0f0024e86f16]
+module.primary_application.aws_autoscaling_group.app: Modifying... [id=ha-primary-asg]
+module.primary_application.aws_autoscaling_group.app: Still modifying... [id=ha-primary-asg, 00m10s elapsed]
+module.primary_application.aws_autoscaling_group.app: Modifications complete after 16s [id=ha-primary-asg]
+
+Apply complete! Resources: 0 added, 2 changed, 0 destroyed.
+
+Outputs:
+
+aws_account_id = "786778375183"
+deployment_region = "ap-south-1"
+dr_alb_dns_name = "ha-dr-alb-178599473.ap-southeast-1.elb.amazonaws.com"
+dr_alb_zone_id = "Z1LMS91P8CMLE5"
+dr_alert_topic_arn = "arn:aws:sns:ap-southeast-1:786778375183:ha-dr-alerts"
+dr_autoscaling_group = "ha-dr-asg"
+dr_db_endpoint = "ha-dr-postgres.cpuwa48akryn.ap-southeast-1.rds.amazonaws.com"
+dr_db_identifier = "ha-dr-postgres"
+dr_nat_gateway = "nat-03b8b776a0cc8e3bb"
+dr_private_subnets = [
+  "subnet-0428235b97251c3f0",
+  "subnet-0a7aad8072c4807d0",
+]
+dr_public_subnets = [
+  "subnet-05032306826141c10",
+  "subnet-0ec81f276bfc3b310",
+]
+dr_target_group_arn = "arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:targetgroup/ha-dr-tg/011a6a2180d5030b"
+dr_vpc_id = "vpc-04c611269caea959b"
+failback_replica_endpoint = "ha-primary-postgres-failback.chycc6miyn5n.ap-south-1.rds.amazonaws.com"
+failback_replica_identifier = "ha-primary-postgres-failback"
+mumbai_active_db_endpoint = "ha-primary-postgres-failback.chycc6miyn5n.ap-south-1.rds.amazonaws.com"
+primary_alb_dns_name = "ha-primary-alb-1564620320.ap-south-1.elb.amazonaws.com"
+primary_alb_zone_id = "ZP97RAFLXTNZK"
+primary_alert_topic_arn = "arn:aws:sns:ap-south-1:786778375183:ha-primary-alerts"
+primary_autoscaling_group = "ha-primary-asg"
+primary_db_endpoint = "ha-primary-postgres.chycc6miyn5n.ap-south-1.rds.amazonaws.com"
+primary_db_identifier = "ha-primary-postgres"
+primary_db_port = 5432
+primary_nat_gateway = "nat-02087e417397f163a"
+primary_private_subnets = [
+  "subnet-04a178440b964c2cc",
+  "subnet-0fe2ac4fbea85c852",
+]
+primary_public_subnets = [
+  "subnet-0229c67a75d63e8db",
+  "subnet-0b0dadba51eb4c803",
+]
+primary_target_group_arn = "arn:aws:elasticloadbalancing:ap-south-1:786778375183:targetgroup/ha-primary-tg/7a11dba2b60dd965"
+primary_vpc_id = "vpc-032f19ce6375375bc"

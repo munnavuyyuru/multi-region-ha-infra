@@ -43,3 +43,15 @@ variable "db_final_snapshot_identifier" {
   type        = string
   default     = "ha-primary-postgres-final-snapshot"
 }
+
+variable "failback_replica_enabled" {
+  description = "Create the replacement Mumbai replica from promoted Singapore during a controlled failback"
+  type        = bool
+  default     = false
+}
+
+variable "failback_replica_identifier" {
+  description = "Identifier for the replacement Mumbai database created during failback"
+  type        = string
+  default     = "ha-primary-postgres-failback"
+}

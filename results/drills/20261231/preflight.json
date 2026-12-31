@@ -1,0 +1,56 @@
+{
+  "generated_at_utc": "2026-12-31T07:27:17.093Z",
+  "overall": "pass",
+  "checks": [
+    {
+      "name": "aws_credentials",
+      "status": "pass",
+      "detail": "AWS credentials accepted by STS"
+    },
+    {
+      "name": "primary_resources_exist",
+      "status": "pass",
+      "detail": "ASG ha-primary-asg (desired 2) and RDS ha-primary-postgres (available) exist"
+    },
+    {
+      "name": "dr_resources_exist",
+      "status": "pass",
+      "detail": "ASG ha-dr-asg (desired 1) and RDS ha-dr-postgres (available) exist"
+    },
+    {
+      "name": "primary_alb_healthy",
+      "status": "pass",
+      "detail": "Mumbai ALB ha-primary-alb-1564620320.ap-south-1.elb.amazonaws.com has 2 healthy target(s)"
+    },
+    {
+      "name": "dr_alb_healthy",
+      "status": "pass",
+      "detail": "Singapore ALB ha-dr-alb-178599473.ap-southeast-1.elb.amazonaws.com has 1 healthy target(s)"
+    },
+    {
+      "name": "primary_database_writable",
+      "status": "pass",
+      "detail": "RDS ha-primary-postgres is available and the Mumbai API reports a writable non-replica database"
+    },
+    {
+      "name": "dr_database_read_replica",
+      "status": "pass",
+      "detail": "RDS ha-dr-postgres is an available read replica of ha-primary-postgres and the Singapore API is read-only"
+    },
+    {
+      "name": "dr_activation_disabled",
+      "status": "pass",
+      "detail": "SSM parameter /multi-region-ha/dr/active is false"
+    },
+    {
+      "name": "primary_app_endpoint",
+      "status": "pass",
+      "detail": "Mumbai /health and /api/status returned 200 in ap-south-1"
+    },
+    {
+      "name": "dr_app_endpoint",
+      "status": "pass",
+      "detail": "Singapore /health and /api/status returned 200 in ap-southeast-1"
+    }
+  ]
+}

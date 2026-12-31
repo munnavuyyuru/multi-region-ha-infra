@@ -70,13 +70,22 @@ There is no automatic failback, and `switch_traffic.sh --to mumbai` refuses to
 run unless Mumbai reports both `is_read_replica: false` and
 `read_only_mode: false`. (The Route 53 switch path itself has not been exercised
 against live Route 53 in this project; validate it with `--dry-run` first in a
-dedicated drill.) Before a Mumbai failback can be true you must:
+dedicated drill.)
 
-1. leave Mumbai fenced;
-2. create a **new** Mumbai database as a cross-region read replica of Singapore
-   (the old identifier still holds the diverged data);
-3. wait for lag to reach zero and compare row counts and checksums;
-4. reconcile anything written during the outage window;
-5. fence Singapore, promote the new Mumbai replica, set the activation
-   parameter back to `false`;
-6. only then switch traffic.
+The controlled automated procedure is
+`scripts/drills/run_failback_drill.sh --approve FAILBACK-YYYYMMDD` (see
+[`docs/RUNBOOK.md`](../../docs/RUNBOOK.md)). It replaces the manual checklist:
+
+1. leave the old Mumbai database stopped and fenced;
+2. create a **new** Mumbai database (`ha-primary-postgres-failback`) as a
+   cross-region read replica of promoted Singapore (the old identifier still
+   holds the diverged data and is never reused);
+3. compare the full notes table (IDs, content, normalized timestamps, SHA-256
+   checksum) and every acknowledged writer note ID until exact match, including
+   after promotion;
+4. fence Singapore, promote the new Mumbai replica, stop the Singapore database,
+   and set `/multi-region-ha/dr/active` back to `false`;
+5. verify Mumbai is writable and the failback canary reads back;
+6. only then switch traffic with `--to mumbai --approve SWITCH-TO-MUMBAI`.
+
+The failback orchestrator never changes Route 53 traffic.

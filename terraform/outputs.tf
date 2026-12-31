@@ -77,8 +77,23 @@ output "dr_autoscaling_group" {
 
 
 output "primary_db_endpoint" {
-  description = "Primary PostgreSQL endpoint in Mumbai"
+  description = "Original Mumbai PostgreSQL endpoint, retained after failback for reference"
   value       = aws_db_instance.primary.address
+}
+
+output "mumbai_active_db_endpoint" {
+  description = "Mumbai database endpoint currently used by the application"
+  value       = local.mumbai_application_db_host
+}
+
+output "failback_replica_endpoint" {
+  description = "Replacement Mumbai PostgreSQL endpoint created for failback, when enabled"
+  value       = try(aws_db_instance.failback_replica[0].address, null)
+}
+
+output "failback_replica_identifier" {
+  description = "Replacement Mumbai PostgreSQL identifier created for failback, when enabled"
+  value       = try(aws_db_instance.failback_replica[0].identifier, null)
 }
 
 output "primary_db_port" {

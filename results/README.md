@@ -9,9 +9,72 @@ Automated planned drills write the full evidence set (`preflight.json`,
 `continuous-writes.jsonl`, `events.jsonl`, `final-state.json`, `report.json`)
 through `scripts/drills/run_drill.sh`. Abrupt-failure drills write to
 `drills/YYYYMMDD-abrupt/` through `scripts/drills/run_abrupt_drill.sh` and add
-`replica-state-before-promotion.json` and `activate-dr.log`. The two historical
-manual drills below predate that workflow, so they only contain the files listed
-for each date.
+`replica-state-before-promotion.json` and `activate-dr.log`. Failback drills
+write to `drills/YYYYMMDD-failback/` through
+`scripts/drills/run_failback_drill.sh` and add
+`reconciliation-before-promotion.json`, `reconciliation-after-promotion.json`,
+`source-notes-before-fence.json`, `replica-state-before-promotion.json`, and
+`failback-canary.json`. The two historical manual drills below predate that
+workflow, so they only contain the files listed for each date.
+
+## 2026-12-31 controlled failback - `drills/20261231-failback/`
+
+The stack was deployed fresh, failed over to Singapore with
+`./scripts/drills/run_drill.sh --approve DRILL-20261231` (planned failover
+report in `drills/20261231/`, RTO `860.243s`, 8/8 acknowledged writes
+replicated, zero lost), and then failed back with the replacement Mumbai
+database `ha-primary-postgres-failback` copied from promoted Singapore. The old
+Mumbai database was stopped and never reused.
+
+- `preflight.json` - all 11 failback preflight checks passed.
+- `reconciliation-before-promotion.json` / `source-notes-before-fence.json` -
+  exact match: 1480/1480 notes (IDs, content, normalized timestamps, SHA-256
+  `0b775baed1773d2ee174331f55f7f985b4f83a1dfe0b39b25dd119861561282e`), 465/465
+  acknowledged writer notes present, 0 rejected.
+- `replica-state-before-promotion.json` - replacement Mumbai replica
+  `available`, source `ha-dr-postgres`, Mumbai app `is_read_replica: true`.
+- `reconciliation-after-promotion.json` - promoted Mumbai notes matched the
+  pre-fence snapshot exactly (1480/1480, same checksum).
+- `failback-canary.json` - canary note ID `1490` created through Mumbai ALB and
+  read back successfully after promotion.
+- `final-state.json` - Mumbai ASG `2`, replacement RDS `available` with no
+  replica source, old Mumbai RDS `stopped`; Singapore ASG `0`, RDS `stopped`,
+  activation `false`.
+- `report.json` - complete evidence, failback RTO `1668.901s` (`27.82 min`),
+  promotion duration `284s` (`4.73 min`), 465/465 acknowledged writes recovered
+  (100%), 1480 pre- and post-promotion notes matched, Route 53 not switched.
+
+`drills/20261231-failback-attempt1/` keeps the first failed attempt: the
+Singapore ASG drain loop timed out at 180s while the target group's ELB
+deregistration delay is 300s. `ASG_DRAIN_TIMEOUT_SECONDS` was raised to 600.
+`drills/20261231-failback-attempt2/` keeps the second attempt: replica creation,
+read-only verification, exact pre-promotion reconciliation, Singapore fence and
+promotion all completed in AWS, but the script timed out waiting for the
+promotion check because an empty tab-separated field collapsed under Bash
+`read`; `rds_state` now uses `-` placeholders for empty fields.
+
+The final run (attempt 3) stopped at the fence wait loop even though AWS shows
+the Singapore instance termination completed at `09:51:06Z`. The remaining
+failback steps were executed manually on the same stack and recorded in
+`events.jsonl` (including a `manual_continuation_started` marker and the actual
+observed times). The report's failback RTO therefore includes the orchestrator
+stall; the fence-to-canary interval from AWS/event timestamps was about 22.4
+minutes. Route 53 traffic was not switched.
+
+The stack was destroyed after evidence capture (`76 destroyed`), leaving
+Terraform state empty. AWS CLI sweeps in both regions confirmed no RDS instances,
+subnet groups, snapshots or `ha-*` parameter groups; no ALBs or `ha-*` target
+groups; no ASGs or `ha-*` launch templates; no non-default VPCs/subnets, project
+NAT gateways, EIPs, `ha-*` security groups, available ENIs or unused EBS volumes;
+no `/multi-region-ha/*` SSM parameters, `ha-*` CloudWatch alarms or dashboards,
+`ha-*` SNS topics, project IAM roles/instance profiles, ECR repos, Secrets
+Manager secrets, Lambda functions, log groups, EBS snapshots or Route 53 hosted
+zones. Only the default VPC and its IGW remain in each region. The project RDS
+KMS keys (used by earlier disposable stacks and this one) are in
+`PendingDeletion` scheduled for `2027-01-01` through `2027-01-07`; the account's
+AWS-managed `aws/ebs` and `aws/ssm` keys are not project resources. The bootstrap
+S3 state bucket `ha-project-tfstate-786778375183-5932b67b` is retained for
+redeploy.
 
 ## 2026-12-30 automated abrupt-failure simulation - `drills/20261230-abrupt/`
 

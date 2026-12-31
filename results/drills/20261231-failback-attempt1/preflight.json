@@ -1,0 +1,61 @@
+{
+  "generated_at_utc": "2026-12-31T07:44:50.000Z",
+  "overall": "pass",
+  "checks": [
+    {
+      "name": "aws_credentials",
+      "status": "pass",
+      "detail": "AWS credentials accepted by STS"
+    },
+    {
+      "name": "old_mumbai_asg_fenced",
+      "status": "pass",
+      "detail": "ha-primary-asg desired capacity is 0; instances listed=0"
+    },
+    {
+      "name": "old_mumbai_db_stopped",
+      "status": "pass",
+      "detail": "ha-primary-postgres status is stopped"
+    },
+    {
+      "name": "singapore_asg_active",
+      "status": "pass",
+      "detail": "ha-dr-asg desired capacity is 1 with 1 instance(s)"
+    },
+    {
+      "name": "singapore_db_promoted",
+      "status": "pass",
+      "detail": "ha-dr-postgres status is available, replica_source=none"
+    },
+    {
+      "name": "singapore_activation_enabled",
+      "status": "pass",
+      "detail": "/multi-region-ha/dr/active is 'true'"
+    },
+    {
+      "name": "singapore_app_writable",
+      "status": "pass",
+      "detail": "/api/replica-check HTTP 200, body={'checked_at': '2026-12-31T07:44:42.010469+00:00', 'database': 'haapp', 'is_read_replica': False, 'read_only_mode': False, 'region': 'ap-southeast-1'}"
+    },
+    {
+      "name": "singapore_dr_ready",
+      "status": "pass",
+      "detail": "/dr-ready HTTP 200, body={'database': 'writable', 'region': 'ap-southeast-1', 'status': 'ready'}"
+    },
+    {
+      "name": "singapore_health",
+      "status": "pass",
+      "detail": "/health HTTP 200, body={'database': 'connected', 'instance': 'ip-10-1-11-169.ap-southeast-1.compute.internal', 'region': 'ap-southeast-1', 'status': 'healthy'}"
+    },
+    {
+      "name": "failback_db_absent",
+      "status": "pass",
+      "detail": "ha-primary-postgres-failback in ap-south-1 does not exist"
+    },
+    {
+      "name": "old_mumbai_unavailable",
+      "status": "pass",
+      "detail": "old Mumbai /health HTTP 503"
+    }
+  ]
+}

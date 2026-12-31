@@ -1,0 +1,2 @@
+
+aws: [ERROR]: An error occurred (InvalidDBInstanceState) when calling the StopDBInstance operation: Cannot stop or start the source instance for a Read-Replica

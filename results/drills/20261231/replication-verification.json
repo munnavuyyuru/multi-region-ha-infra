@@ -1,0 +1,15 @@
+{
+  "checked_at_utc": "2026-12-31T07:27:29.770Z",
+  "region": "ap-southeast-1",
+  "database": "connected",
+  "is_read_replica": true,
+  "read_only_mode": true,
+  "manifest": "results\\drills\\20261231\\seed-manifest.csv",
+  "run_ids": [
+    "RTO-RPO-SEED-20261231T072718Z-6ea66b73"
+  ],
+  "expected_records": 25,
+  "replicated_records_found": 25,
+  "missing_records": [],
+  "all_seed_records_replicated": true
+}

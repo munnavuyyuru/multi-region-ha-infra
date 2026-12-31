@@ -5,9 +5,9 @@
 - A Terraform and AWS disaster recovery (DR) lab built for learning.
 - It runs a Flask notes app in Mumbai (`ap-south-1`) and a warm standby in Singapore (`ap-southeast-1`).
 - Singapore uses an encrypted cross-region Amazon RDS PostgreSQL read replica.
-- Failover is manual and scripted with safety checks. There is no automatic failover or failback.
-- The stack was redeployed from empty state on 29 Dec 2026 for a live automated planned-failover drill and destroyed after evidence capture. The bootstrap S3 state bucket is kept for redeploy.
-- This is not production infrastructure. Drill evidence is in [`results/`](results/README.md), including the automated [`2026-12-29 report`](results/drills/20261229/report.json), plus historical reports in [`docs/`](docs/DRILL_2026-12-25.md).
+- Failover and failback are manual and scripted with explicit approval tokens and safety checks. There is no automatic failover or failback.
+- The stack was redeployed from empty state on 29 Dec 2026 for live automated planned-failover and abrupt-failure drills, and again on 31 Dec 2026 for a live controlled failback drill; each stack was destroyed after evidence capture. The bootstrap S3 state bucket is kept for redeploy.
+- This is not production infrastructure. Drill evidence is in [`results/`](results/README.md), including the automated [`2026-12-29 report`](results/drills/20261229/report.json), the [`2026-12-30 abrupt report`](results/drills/20261230-abrupt/report.json), and the [`2026-12-31 failback report`](results/drills/20261231-failback/report.json), plus historical reports in [`docs/`](docs/DRILL_2026-12-25.md).
 
 ## Contents
 
@@ -58,7 +58,8 @@
   - PostgreSQL reports `pg_is_in_recovery() = false` (the replica is promoted).
 - Route 53 health checks are monitoring-only. DNS changes only when an operator runs the switch script.
 - Scripts for seed data, replication checks, continuous-write logs, fencing, and DR activation.
-- Automated planned-failover and controlled abrupt-failure drill orchestration with evidence collection and RTO/RPO report generation, gated by explicit approval tokens.
+- Automated planned-failover, controlled abrupt-failure, and controlled failback drill orchestration with evidence collection and RTO/RPO report generation, gated by explicit approval tokens.
+- Failback creates a **new** Mumbai database (`ha-primary-postgres-failback`) as a replica of promoted Singapore, verifies exact notes content and checksum before and after promotion, fences Singapore, and never reuses the stale old Mumbai database.
 - CloudWatch alarms and SNS topics are created, but were not live-tested.
 - GitHub Actions CI checks Terraform, Python, and shell scripts without AWS credentials.
 
@@ -151,12 +152,12 @@ flowchart LR
 ├── results/                Evidence index and dated drill folders
 ├── scripts/                Seed/verify/write scripts and DR tooling
 │   ├── dr/                 fence_primary.sh, activate_dr.sh, switch_traffic.sh
-│   └── drills/             preflight.sh, run_drill.sh, run_abrupt_drill.sh, inspect_replica.py, collect_metrics.py, generate_report.py
+│   └── drills/             preflight.sh, run_drill.sh, run_abrupt_drill.sh, run_failback_drill.sh, failback_preflight.py, verify_reconciliation.py, inspect_replica.py, collect_metrics.py, collect_failback_state.py, generate_report.py, generate_failback_report.py
 ├── terraform/              Root stack for both regions
 │   └── modules/
 │       ├── application/    ALB, ASG, IAM role, launch template
 │       └── networking/     VPC, subnets, internet gateway, NAT gateway
-├── tests/                  40 mocked unit tests
+├── tests/                  59 mocked unit tests
 ├── .github/workflows/ci.yml
 └── README.md
 ```
@@ -179,6 +180,9 @@ Terraform variables are set in `terraform/terraform.tfvars` (gitignored) or with
 - `db_final_snapshot_identifier` - default `ha-primary-postgres-final-snapshot`.
 - `route53_failover` - default `enabled = false`, plus zone ID and record name.
 - `alarm_email` - default empty; optional SNS email subscription.
+- `primary_desired_capacity` - default `2`; Mumbai ASG desired/minimum (0 to 3). Failback uses `0` while creating the replica, then `2` for the read-only target app.
+- `failback_replica_enabled` - default `false`; creates the replacement Mumbai replica and points the Mumbai app at its endpoint.
+- `failback_replica_identifier` - default `ha-primary-postgres-failback`.
 
 Fixed settings:
 
@@ -336,7 +340,7 @@ curl -i -X POST "http://${DR_ALB}/api/notes" \
 - It runs on pushes to `main` and pull requests.
 - It has read-only repository permissions and no AWS credentials.
 - **terraform job:** `terraform fmt -check -recursive`, then `terraform init -backend=false` and `terraform validate` for `bootstrap/` and `terraform/`.
-- **python job:** installs requirements, runs `python -m compileall -q application scripts tests`, runs the 40 unit tests, and checks `bash -n scripts/dr/*.sh scripts/drills/*.sh`.
+- **python job:** installs requirements, runs `python -m compileall -q application scripts tests`, runs the 59 unit tests, and checks `bash -n scripts/dr/*.sh scripts/drills/*.sh`.
 - CI does not run `terraform plan/apply`, log in to AWS, or run a drill.
 - Deployment and failover are manual.
 - These checks passed locally before the 25 Dec commit.
@@ -349,7 +353,8 @@ curl -i -X POST "http://${DR_ALB}/api/notes" \
 - Each region has its own KMS key and SSM SecureString password parameter.
 - RDS is private and not publicly accessible.
 - The DR app stays read-only until the replica is promoted and DR writes are activated.
-- Zero data loss depends on when the primary is cut off. The measured zero-loss results came from controlled drills (a graceful planned fence and an application-path failure simulation), not a real AWS regional outage.
+- Failback creates a **new** Mumbai replica from promoted Singapore instead of restarting the old Mumbai database, which may be stale or diverged. The replacement database is verified against the source before promotion and again after promotion.
+- Zero data loss depends on when the primary is cut off. The measured zero-loss results came from controlled drills (a graceful planned fence, an application-path failure simulation, and a failback that stopped writes and required exact reconciliation before promotion), not a real AWS regional outage.
 
 ## Failover and Failback
 
@@ -463,18 +468,21 @@ Run commands from the repo root in Bash after exporting the variables from [Terr
 
    - Without Route 53, use the ALB DNS names directly.
 
-### Manual Failback
+### Controlled Failback (Days 7-8)
 
-- Failback is never automatic.
-- `switch_traffic.sh --to mumbai` refuses unless Mumbai reports `is_read_replica: false` and `read_only_mode: false`.
-- Steps:
-  1. Keep Mumbai fenced.
-  2. Create a new Mumbai database as a replica of promoted Singapore. The old Mumbai database has stale, diverged data.
-  3. Wait for replication lag to reach zero, then compare row counts and checksums.
-  4. Reconcile writes made during the outage.
-  5. Fence Singapore, promote the new Mumbai replica, and set `/multi-region-ha/dr/active` to `false`.
-  6. Only then run `./scripts/dr/switch_traffic.sh --to mumbai --approve SWITCH-TO-MUMBAI`.
-- Failback has not been tested end to end.
+- Failback is never automatic and never reuses the old Mumbai database.
+- Start from active, promoted Singapore on a disposable lab stack with the old Mumbai application fenced and old Mumbai database stopped.
+- One command runs preflight, continuous writes against Singapore, creates a **new** Mumbai replica `ha-primary-postgres-failback`, starts the read-only Mumbai application against it, stops writes, reconciles full note content and SHA-256 checksums before promotion, fences Singapore, promotes the replacement Mumbai database, stops Singapore, sets DR activation to `false`, verifies Mumbai writability and the pre/post reconciliation, creates and reads back a failback canary, collects final state, and writes the report.
+- The workflow refuses to overwrite an existing evidence folder and never changes Route 53 traffic.
+
+```bash
+export DRILL_DATE="$(date -u +%Y%m%d)"
+./scripts/drills/run_failback_drill.sh --approve "FAILBACK-${DRILL_DATE}"
+```
+
+- Evidence is written to `results/drills/${DRILL_DATE}-failback/`: `preflight.json`, `continuous-writes.jsonl`, `events.jsonl`, Terraform logs, `replica-state-before-promotion.json`, `source-notes-before-fence.json`, `reconciliation-before-promotion.json`, `reconciliation-after-promotion.json`, `failback-canary.json`, `final-state.json`, and `report.json`.
+- The report records failback RTO, promotion duration, acknowledged writes recovered or lost, checksum matches, final state, and caveats. Because replication is asynchronous, no zero-RPO guarantee is made for unplanned events; this drill stops writes and requires exact reconciliation before fencing Singapore.
+- Route 53 switching remains a separate explicit-approval step: only after the report is complete, run `./scripts/dr/switch_traffic.sh --to mumbai --approve SWITCH-TO-MUMBAI --dry-run`, then without `--dry-run`.
 
 ## Testing and Verification
 
@@ -488,7 +496,7 @@ terraform fmt -check -recursive
 terraform -chdir=terraform validate
 ```
 
-- The 40 mocked tests cover health checks, JSON errors, replica write rejection, DR activation rejection, note creation, SSM password caching, continuous writer evidence handling, pre-promotion replica inspection, final-state collection, planned and abrupt report calculation and completeness checks, and drill approval/date validation.
+- The 59 mocked tests cover health checks, JSON errors, replica write rejection, DR activation rejection, note creation, SSM password caching, continuous writer evidence handling, pre-promotion replica inspection, final-state collection, planned and abrupt report calculation and completeness checks, failback preflight safe/unsafe state checks, full note content/checksum reconciliation, failback report completeness and metrics, and drill approval/date validation.
 - The tests do not need AWS credentials. The automated drill scripts have also been validated by live end-to-end `run_drill.sh` and `run_abrupt_drill.sh` runs against disposable stacks; evidence is in [`results/drills/20261229/`](results/drills/20261229/) and [`results/drills/20261230-abrupt/`](results/drills/20261230-abrupt/).
 
 ### Preflight Checks

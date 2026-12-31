@@ -92,6 +92,54 @@ resource "aws_db_instance" "primary" {
   # Fixed identifier + create_before_destroy would collide during replacement.
 }
 
+# FAILBACK REPLICA: MUMBAI
+# Created only after Singapore is promoted. It never replaces or reuses the
+# old Mumbai database, which is kept stopped as a diverged snapshot.
+
+resource "aws_db_instance" "failback_replica" {
+  count = var.failback_replica_enabled ? 1 : 0
+
+  identifier = var.failback_replica_identifier
+
+  engine         = "postgres"
+  engine_version = "16"
+  instance_class = "db.t3.micro"
+
+  allocated_storage     = 20
+  max_allocated_storage = 30
+  storage_type          = "gp3"
+  storage_encrypted     = true
+  kms_key_id            = aws_kms_key.primary_db.arn
+
+  db_subnet_group_name   = aws_db_subnet_group.primary.name
+  vpc_security_group_ids = [aws_security_group.primary_db.id]
+
+  multi_az            = false
+  publicly_accessible = false
+
+  replicate_source_db = aws_db_instance.dr_replica.arn
+
+  auto_minor_version_upgrade = true
+  apply_immediately          = true
+
+  deletion_protection       = var.db_deletion_protection
+  skip_final_snapshot       = var.db_skip_final_snapshot
+  final_snapshot_identifier = var.db_skip_final_snapshot ? null : "${var.db_final_snapshot_identifier}-failback"
+
+  tags = {
+    Name      = var.failback_replica_identifier
+    Role      = "failback-replica"
+    Project   = "multi-region-ha"
+    ManagedBy = "Terraform"
+  }
+
+  lifecycle {
+    # Promotion removes the replica source in AWS; keep the promoted database
+    # instead of trying to recreate it as a replica.
+    ignore_changes = [replicate_source_db]
+  }
+}
+
 # DR REGION: SINGAPORE
 
 resource "aws_db_subnet_group" "dr" {

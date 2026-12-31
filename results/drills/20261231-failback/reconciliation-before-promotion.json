@@ -1,0 +1,25 @@
+{
+  "checked_at_utc": "2026-12-31T09:45:32.172Z",
+  "match": true,
+  "source": {
+    "note_count": 1480,
+    "checksum_sha256": "0b775baed1773d2ee174331f55f7f985b4f83a1dfe0b39b25dd119861561282e",
+    "kind": "url",
+    "location": "http://ha-dr-alb-178599473.ap-southeast-1.elb.amazonaws.com"
+  },
+  "target": {
+    "note_count": 1480,
+    "checksum_sha256": "0b775baed1773d2ee174331f55f7f985b4f83a1dfe0b39b25dd119861561282e",
+    "location": "http://ha-primary-alb-1564620320.ap-south-1.elb.amazonaws.com"
+  },
+  "missing_in_target": [],
+  "extra_in_target": [],
+  "content_mismatches": [],
+  "writer_log": {
+    "present": true,
+    "end_present": true,
+    "acknowledged_count": 465,
+    "rejected_count": 0,
+    "acknowledged_missing_in_target": []
+  }
+}

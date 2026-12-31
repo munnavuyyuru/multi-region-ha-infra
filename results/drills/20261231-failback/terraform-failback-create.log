@@ -1,0 +1,346 @@
+module.primary_network.data.aws_availability_zones.available: Reading...
+module.primary_network.aws_vpc.main: Refreshing state... [id=vpc-032f19ce6375375bc]
+module.primary_application.aws_iam_role.ec2: Refreshing state... [id=ha-primary-ec2-role]
+module.primary_network.aws_eip.nat: Refreshing state... [id=eipalloc-01965dcb5a56b11c8]
+module.primary_application.data.aws_ami.amazon_linux: Reading...
+aws_ssm_parameter.db_password: Refreshing state... [id=/multi-region-ha/database/password]
+data.aws_region.current: Reading...
+data.aws_caller_identity.current: Reading...
+aws_sns_topic.primary_alerts: Refreshing state... [id=arn:aws:sns:ap-south-1:786778375183:ha-primary-alerts]
+data.aws_region.current: Read complete after 0s [id=ap-south-1]
+aws_kms_key.primary_db: Refreshing state... [id=06baa3c4-e8cc-4b57-aebc-58580506b1cf]
+data.aws_caller_identity.current: Read complete after 0s [id=786778375183]
+module.primary_network.data.aws_availability_zones.available: Read complete after 0s [id=ap-south-1]
+aws_ssm_parameter.dr_activation: Refreshing state... [id=/multi-region-ha/dr/active]
+aws_kms_key.dr_db: Refreshing state... [id=432944fd-b39e-4869-967a-967df8b1f30d]
+aws_sns_topic.dr_alerts: Refreshing state... [id=arn:aws:sns:ap-southeast-1:786778375183:ha-dr-alerts]
+aws_ssm_parameter.dr_db_password: Refreshing state... [id=/multi-region-ha/database/password]
+module.dr_application.data.aws_ami.amazon_linux: Reading...
+module.dr_network.data.aws_availability_zones.available: Reading...
+module.dr_application.aws_iam_role.ec2: Refreshing state... [id=ha-dr-ec2-role]
+module.primary_application.data.aws_ami.amazon_linux: Read complete after 1s [id=ami-0960c2f9139091f16]
+module.dr_network.aws_vpc.main: Refreshing state... [id=vpc-04c611269caea959b]
+module.dr_network.data.aws_availability_zones.available: Read complete after 0s [id=ap-southeast-1]
+module.dr_network.aws_eip.nat: Refreshing state... [id=eipalloc-06315d9b0b264eea7]
+aws_kms_alias.primary_db: Refreshing state... [id=alias/ha-primary-db]
+aws_sns_topic_policy.primary_alerts: Refreshing state... [id=arn:aws:sns:ap-south-1:786778375183:ha-primary-alerts]
+module.primary_network.aws_subnet.public[0]: Refreshing state... [id=subnet-0229c67a75d63e8db]
+module.primary_network.aws_subnet.public[1]: Refreshing state... [id=subnet-0b0dadba51eb4c803]
+module.primary_network.aws_internet_gateway.main: Refreshing state... [id=igw-01b57ddf504d0056d]
+module.primary_network.aws_route_table.private: Refreshing state... [id=rtb-0edd978f175e511e1]
+module.primary_network.aws_route_table.public: Refreshing state... [id=rtb-091430a67a99c3bac]
+module.primary_network.aws_subnet.private[1]: Refreshing state... [id=subnet-0fe2ac4fbea85c852]
+module.primary_network.aws_subnet.private[0]: Refreshing state... [id=subnet-04a178440b964c2cc]
+aws_sns_topic_policy.dr_alerts: Refreshing state... [id=arn:aws:sns:ap-southeast-1:786778375183:ha-dr-alerts]
+aws_kms_alias.dr_db: Refreshing state... [id=alias/ha-dr-db]
+module.primary_network.aws_nat_gateway.main: Refreshing state... [id=nat-02087e417397f163a]
+module.primary_application.aws_lb_target_group.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:786778375183:targetgroup/ha-primary-tg/7a11dba2b60dd965]
+module.primary_application.aws_security_group.alb: Refreshing state... [id=sg-0c93f6a3adade11e7]
+module.primary_network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-081e2ef4667d83028]
+module.primary_network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-083e25ca26fe16c93]
+module.primary_network.aws_route.public_internet: Refreshing state... [id=r-rtb-091430a67a99c3bac1080289494]
+module.dr_application.data.aws_ami.amazon_linux: Read complete after 0s [id=ami-001b68c0b9253f201]
+module.primary_network.aws_route.private_nat: Refreshing state... [id=r-rtb-0edd978f175e511e11080289494]
+module.primary_network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-046820b8ca93a8c42]
+module.primary_network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-08487390054ac8158]
+module.primary_application.aws_security_group.app: Refreshing state... [id=sg-08f810e8dc77226ed]
+aws_db_subnet_group.primary: Refreshing state... [id=ha-primary-db-subnet-group]
+module.primary_application.aws_lb.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:786778375183:loadbalancer/app/ha-primary-alb/9c1254f366aa14b5]
+aws_security_group.primary_db: Refreshing state... [id=sg-07935e46b63624512]
+aws_db_instance.primary: Refreshing state... [id=db-JM6R5J53O2YV6MU5XCWG5RZAJE]
+aws_cloudwatch_metric_alarm.primary_alb_5xx: Refreshing state... [id=ha-primary-alb-5xx-high]
+module.primary_application.aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-south-1:786778375183:listener/app/ha-primary-alb/9c1254f366aa14b5/6879b54eb44cfc1a]
+module.primary_application.aws_iam_instance_profile.ec2: Refreshing state... [id=ha-primary-instance-profile]
+module.dr_network.aws_internet_gateway.main: Refreshing state... [id=igw-085f7ff23d546918e]
+module.dr_network.aws_subnet.private[1]: Refreshing state... [id=subnet-0a7aad8072c4807d0]
+module.dr_network.aws_route_table.public: Refreshing state... [id=rtb-09017a0367ce1c8af]
+module.dr_network.aws_subnet.private[0]: Refreshing state... [id=subnet-0428235b97251c3f0]
+module.dr_network.aws_route_table.private: Refreshing state... [id=rtb-00ee803b4e52cfe94]
+module.dr_network.aws_subnet.public[0]: Refreshing state... [id=subnet-05032306826141c10]
+module.dr_network.aws_subnet.public[1]: Refreshing state... [id=subnet-0ec81f276bfc3b310]
+module.primary_application.aws_iam_role_policy.ssm_parameter: Refreshing state... [id=ha-primary-ec2-role:ha-primary-ssm-parameter]
+module.primary_application.aws_iam_role_policy_attachment.ssm: Refreshing state... [id=ha-primary-ec2-role/arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore]
+aws_cloudwatch_metric_alarm.primary_db_cpu_high: Refreshing state... [id=ha-primary-db-cpu-high]
+module.dr_application.aws_security_group.alb: Refreshing state... [id=sg-0a11521e4f1e02760]
+module.dr_application.aws_lb_target_group.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:targetgroup/ha-dr-tg/011a6a2180d5030b]
+module.dr_network.aws_route.public_internet: Refreshing state... [id=r-rtb-09017a0367ce1c8af1080289494]
+module.dr_network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-075efb2bbb3e957f4]
+module.dr_network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-0654fba9ceef95c70]
+aws_db_subnet_group.dr: Refreshing state... [id=ha-dr-db-subnet-group]
+module.dr_network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-066209b53887e8e61]
+module.dr_network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-03f15b47c2f0242e4]
+module.dr_network.aws_nat_gateway.main: Refreshing state... [id=nat-03b8b776a0cc8e3bb]
+module.dr_application.aws_security_group.app: Refreshing state... [id=sg-0d109fe8dc1ecad58]
+module.dr_application.aws_iam_role_policy_attachment.ssm: Refreshing state... [id=ha-dr-ec2-role/arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore]
+module.dr_application.aws_iam_role_policy.ssm_parameter: Refreshing state... [id=ha-dr-ec2-role:ha-dr-ssm-parameter]
+module.dr_application.aws_iam_instance_profile.ec2: Refreshing state... [id=ha-dr-instance-profile]
+module.dr_application.aws_lb.app: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:loadbalancer/app/ha-dr-alb/36611724d8aa04d3]
+module.dr_network.aws_route.private_nat: Refreshing state... [id=r-rtb-00ee803b4e52cfe941080289494]
+aws_security_group.dr_db: Refreshing state... [id=sg-031848eaf7246ea44]
+aws_db_instance.dr_replica: Refreshing state... [id=db-QAUXFE6FZHAKA3VCSLLCEUPFFE]
+aws_cloudwatch_metric_alarm.dr_db_replica_lag: Refreshing state... [id=ha-dr-db-replica-lag-high]
+module.primary_application.aws_launch_template.app: Refreshing state... [id=lt-029dd0f0024e86f16]
+aws_cloudwatch_metric_alarm.dr_alb_5xx: Refreshing state... [id=ha-dr-alb-5xx-high]
+module.dr_application.aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:listener/app/ha-dr-alb/36611724d8aa04d3/ac456d34d393eb66]
+module.primary_application.aws_autoscaling_group.app: Refreshing state... [id=ha-primary-asg]
+module.dr_application.aws_launch_template.app: Refreshing state... [id=lt-0fa2ab620be87e5bf]
+module.dr_application.aws_autoscaling_group.app: Refreshing state... [id=ha-dr-asg]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_db_instance.failback_replica[0] will be created
+  + resource "aws_db_instance" "failback_replica" {
+      + address                               = (known after apply)
+      + allocated_storage                     = 20
+      + apply_immediately                     = true
+      + arn                                   = (known after apply)
+      + auto_minor_version_upgrade            = true
+      + availability_zone                     = (known after apply)
+      + backup_retention_period               = (known after apply)
+      + backup_target                         = (known after apply)
+      + backup_window                         = (known after apply)
+      + ca_cert_identifier                    = (known after apply)
+      + character_set_name                    = (known after apply)
+      + copy_tags_to_snapshot                 = false
+      + database_insights_mode                = (known after apply)
+      + db_name                               = (known after apply)
+      + db_subnet_group_name                  = "ha-primary-db-subnet-group"
+      + dedicated_log_volume                  = false
+      + delete_automated_backups              = true
+      + deletion_protection                   = false
+      + domain_fqdn                           = (known after apply)
+      + endpoint                              = (known after apply)
+      + engine                                = "postgres"
+      + engine_lifecycle_support              = (known after apply)
+      + engine_version                        = "16"
+      + engine_version_actual                 = (known after apply)
+      + hosted_zone_id                        = (known after apply)
+      + id                                    = (known after apply)
+      + identifier                            = "ha-primary-postgres-failback"
+      + identifier_prefix                     = (known after apply)
+      + instance_class                        = "db.t3.micro"
+      + iops                                  = (known after apply)
+      + kms_key_id                            = "arn:aws:kms:ap-south-1:786778375183:key/06baa3c4-e8cc-4b57-aebc-58580506b1cf"
+      + latest_restorable_time                = (known after apply)
+      + license_model                         = (known after apply)
+      + listener_endpoint                     = (known after apply)
+      + maintenance_window                    = (known after apply)
+      + master_user_secret                    = (known after apply)
+      + master_user_secret_kms_key_id         = (known after apply)
+      + max_allocated_storage                 = 30
+      + monitoring_interval                   = 0
+      + monitoring_role_arn                   = (known after apply)
+      + multi_az                              = false
+      + multi_tenant                          = (known after apply)
+      + nchar_character_set_name              = (known after apply)
+      + network_type                          = (known after apply)
+      + option_group_name                     = (known after apply)
+      + parameter_group_name                  = (known after apply)
+      + password_wo                           = (write-only attribute)
+      + performance_insights_enabled          = false
+      + performance_insights_kms_key_id       = (known after apply)
+      + performance_insights_retention_period = (known after apply)
+      + port                                  = (known after apply)
+      + publicly_accessible                   = false
+      + region                                = "ap-south-1"
+      + replica_mode                          = (known after apply)
+      + replicas                              = (known after apply)
+      + replicate_source_db                   = "arn:aws:rds:ap-southeast-1:786778375183:db:ha-dr-postgres"
+      + resource_id                           = (known after apply)
+      + skip_final_snapshot                   = true
+      + snapshot_identifier                   = (known after apply)
+      + status                                = (known after apply)
+      + storage_encrypted                     = true
+      + storage_throughput                    = (known after apply)
+      + storage_type                          = "gp3"
+      + tags                                  = {
+          + "ManagedBy" = "Terraform"
+          + "Name"      = "ha-primary-postgres-failback"
+          + "Project"   = "multi-region-ha"
+          + "Role"      = "failback-replica"
+        }
+      + tags_all                              = {
+          + "Environment" = "dev"
+          + "ManagedBy"   = "Terraform"
+          + "Name"        = "ha-primary-postgres-failback"
+          + "Project"     = "multi-region-ha"
+          + "Role"        = "failback-replica"
+        }
+      + timezone                              = (known after apply)
+      + upgrade_rollout_order                 = (known after apply)
+      + username                              = (known after apply)
+      + vpc_security_group_ids                = [
+          + "sg-07935e46b63624512",
+        ]
+    }
+
+  # module.primary_application.aws_launch_template.app will be updated in-place
+  ~ resource "aws_launch_template" "app" {
+        id                                   = "lt-029dd0f0024e86f16"
+      ~ image_id                             = "ami-095ce49368f12e811" -> "ami-0960c2f9139091f16"
+      ~ latest_version                       = 5 -> (known after apply)
+        name                                 = "ha-primary-da90f37ae3a0fecec47a8552bc"
+        tags                                 = {
+            "Name" = "ha-primary-launch-template"
+        }
+      ~ user_data                            = "IyEvYmluL2Jhc2gKIyAteCBpcyBkZWxpYmVyYXRlbHkgb21pdHRlZDogaXQgd291bGQgZHVtcCB0aGUgYXBwbGljYXRpb24gYmxvYnMgaW50byB0aGUKIyBjbG91ZC1pbml0IGxvZy4Kc2V0IC1ldW8gcGlwZWZhaWwKCmRuZiBpbnN0YWxsIC15IHB5dGhvbjMgcHl0aG9uMy1waXAKCm1rZGlyIC1wIC9vcHQvZmxhc2thcHAKcHl0aG9uMyAtbSB2ZW52IC9vcHQvZmxhc2thcHAvdmVudgoKIyBEZXBlbmRlbmN5IHNwZWMgaXMgYmFrZWQgZnJvbSBhcHBsaWNhdGlvbi9yZXF1aXJlbWVudHMudHh0IHNvIGxvY2FsIGFuZCBFQzIgaW5zdGFsbHMgbWF0Y2guCnByaW50ZiAnJXMnICJINHNJQUFBQUFBQUEvMHJLTDhrM3RyTTExRE0yMGJFeDRrckxTU3pPdHJNMTFqUFFzVEdCOEhTVDg0dUs3V3hOUUVMbVhBWEZsY241QmVsR3VrbVplWWxGbFhhMlJucVdPamJHWEFBQUFBRC8vd0VBQVAvLzlDcWMzVWdBQUFBPSIgfCBiYXNlNjQgLWQgfCBndW56aXAgPiAvb3B0L2ZsYXNrYXBwL3JlcXVpcmVtZW50cy50eHQKL29wdC9mbGFza2FwcC92ZW52L2Jpbi9waXAgaW5zdGFsbCAtLXVwZ3JhZGUgcGlwCi9vcHQvZmxhc2thcHAvdmVudi9iaW4vcGlwIGluc3RhbGwgLXIgL29wdC9mbGFza2FwcC9yZXF1aXJlbWVudHMudHh0CgojIFRoZSBhcHBsaWNhdGlvbiBzb3VyY2UgaXMgYmFrZWQgaW50byB0aGlzIHNjcmlwdCBhcyBhIGd6aXBwZWQsCiMgYmFzZTY0LWVuY29kZWQgYmxvYi4gSXQgYWx3YXlzIG1hdGNoZXMgdGhlIGNvbW1pdHRlZCBhcHBsaWNhdGlvbi9hcHAucHkuCnByaW50ZiAnJXMnICJINHNJQUFBQUFBQUEvOVJhM1c3Yk9CYSsxMU1jY0RHQWhIVmN0NTNjQktQQnVyWXl6WTVqQjdJN25XNFFDSXhFMmR6SXBKYWtrbmdIODJSN3NZKzByN0FnUmNteVpPZW5UUWFZOUNJUmRYaDRmcjd6Ui9WLy8va3ZYZWRjS09EU3NYOUpIdDhRVlQycGxTQTRvV3haTDlBMWNhcUhhNjc0ZXljVmZBMXBodVVOMlBWVC9kQ0RmMHJPYUxycGdTRC9Lb2hVRGNvbzVrSlc1S05aT0s5WTVuSVQ4M3o1cnFTdG52cmtYZ2xjYndnSnpzWTBWcU5DU0M0Y0IrYzUrT1dwYmhReHZDWlI1RG1hcll2ejNIT2NNUGpwYkRZRkg3anNMNGtpN05aRnc0dUxxRnhIUFVBRnUySDhqaUhQR1grSVBzN21pMTFpdTFpK25nN1BnODVydmFnWnJURE84NUx1MHp3SU8zUjYwZElsYTJvUHZKaUYra0RLbEx0THJWOW82dVB2Mzc5RG5xRU5nK0U0bWswblh6cXM2emQ2UjRvelNaRFh6L2dkRWE0SHZnOUlpWUlnWnh4R3c5SGk3SmZoNG13MmpTNkc0ZkE4V0hRazNVK2tPU1BQTVRJUDUvUFBzM0I4a01NK0VyMy96YnJJRkQwU1pFazVPMXJoTndsVytCcEw4aWJIVXQ1eGtTRFBtYy9QbzMxZTI2NXJWamcva3J4UXE2TzN5SFBxMDBiRDBjY2dXaXdtNE1NYTM3dURYdHV5TGRKNU1KcE54M1BOOGYxZ2dEelBjNXhvbHdaOCtBM2Q0cXdnNkFTbW5KRWVJSEtmVTBGa2hCVTZnVUYvOEh0ajAyUTIraG44YmZ6MEp6eStjVDNIY1JLU3dwS29LTG1PS24xZDc4UUJBRUFJaFVRVmdvRmFFUmgvZ0lvQVREVE01K2M5aUhHOG9td0pWTUcxb0NUTk5xQTQ0RnRPRThBUTR5eURuSWdxNVBvSUljT2E4VHN0RGwyVC9wb3pyamlqc2V1WlYzZFVyV0JYOGxJYy9VTlRhRm5pMHByaENxZ0V4cFd4Qm1DV21ETis2SkkzekhTMVpheC9SS25zb1FNY1F5emxHdnd5MWZUampCS21YQ1RsR3VtMG9oRms0dDNmNHFKVXlyQUFYKy9XWG85eUxQQ2FLQ0xjcVNiZkM4NGVmS1pxTlNheDJPU0tjdVl2UkVHOFMzUlI3VVZYbCtpWHBtd1BtdTZnM2Z4U3VzT0VUWXVCYit6NlYrakMyMm5Zc09SWW9vdktLQkVSamhXOXhZclU2S0twY2RlQnlON0tiVG1lNmdSU3FxbkVadnY2K2Y1b2NKWTVaM0svWDNhUVVUcHB2NlExNFE1bkk3UGJnbGQ1M0g0UDdzbU1MY2JrUGlhNWdzRDhvcHh0YllEenZKL3g1WktJUHFuZXVtakVpeXd4TnRaQkQrTVFyQThvWnlDSlVwUXRrWGZBenNaemQ0SXE3WGRCSXNMd2RiWjEzbDlnb1ZQQ0RzdmFkc0J2aVJBMElkSWtEc3Fvb2ppeis3UXNSNXhsbTBvRU1BODROUnR6SXJEaVFtc2srQzNPK2hWVW5ncVREdGljSml3TjRCcVZxWkgvWXM0WWlZM2xySTUyVDEzMExjWFdxU3N1bFc5TGNhOWUxUzJCYjJ2bGRyVXFLcjZ0emRzM2hTVEN0NVc0d2NXbVdyK1RtN2MwVnFCSXAxRmVLUCs0MTRpS2JNMFQ0aU9kZUtrZ3FIeFZKWHpyRXZwdkVsV0NWVnBycHVCM1ROSU5QSk5zTkVrL05uMlA2d0dXRUJkaU42bkdoUVlsaVF0RlhEUUtnK0VpZ01Yd3d5U0FzMU9ZemhZUS9IbzJYOHkxYTRnRWx5WXdEOEt6NFFRdXdyUHpZZmdGZmc2KzlQUTVpakFGaStEWGhkazEvVFNaOUNBV1JIczV3Z29XWitmQmZERTh2MWo4QThiQjZmRFRSQk4rZGoydmdmRlNYTDVlVTJWVlNpbkRXZFpRcXlUSnVMYUl0Vlpsb29qS0NOOWltdWxRK0VQc05ROG13V2dCYnhzcVZEUXBVZkdLTStKMklsaVhpU2ZwOWplZE41WkV1ZWdOOG95bWtvaGJFaFcwRlFLYVRoS1dSRkpoUmVNb3BSbHhFV1VKdWUrdjFEcERMVzRyZ2pPMXNqekxoMFpQTVp4OHNJc1FyMGg4YzJLemhGU1l4VVNYOGZMdHBzd01keXRTTmlDVkd6U0ZJRGhlYVRmVUhjV09yUTk0ckcwcE94RzR2KzFZRjJrdEM0bE9BRmxCVUcrWG9HS3ZTYXpUU2RJbUtzc1BPb0d5N3JUZVZ1cWlFenZpYU5QcGhLTExWVFBJZi9kNjhHNHcrS29LOExGaFpVZ3h6VWpTVGZpUEdxRmdUekJEd1dvN3Y2SWhqZ2Z2ZDVHR2MvckdTbW9SYkI0cXRMMGdLSENlWnpRMmxVN3IyeG9hMmpwdnJTY0t4blNoL1pOQ2FGd0ZYYW5SMTJIcEZXMzNoK011NTdJQ25pbFpGbmRsSllyMFVnVStMU2I0OWVpaks0UzJqeXRwUnBncXUvbG1KM3k0MjNyY3drUUlMclE5ZEV1MnRYWTFFOVg5RUtSYzJJUFFqb2JmRDk0M1pUR3ljMkgrcHJLeWxhdVh5OGl6QlJsNVBaQktQQ0RuVnJTL3oyZlR1cENubEdSSm1jbE5nNUtnVW9wQlZWUU5sVzhFdWF4UHUrcExKV2p1N3RqTnZueUtDQ1BMTjhaTTc3d21RTmE1MnV5Y1RWUElDSE10Vnc5K2hPUEJZUEFjN2pwOFNDTE5Qb2hYV09CWUVTSHJVNXA5ZzU1V3U2bnFvYVlDVEJzOTNQYmRPTk1Uci9VMFlieFlyc3FTS29nQkFzUm1FSkNLWnBsV21iSUdIMEZpM2ExdituQ0thUVp4UnJEUVJWYzNLOGVEOTZZczYrbUJwM3FjNXl3dHBPN1pqd2VEL2t0ME52bFNaMlBLb2tvTzEydjFPalJ0dFR1WGc5YlkvckJUeG8ydW9UUUJMdWNoYXgxVXhmZEJiY3BmVVlwanhjWEczNzN0K3hNMHZSMkJ6cWJ6SUZ6QTJYUXhxeVNvMGY3TGNQSXBtSVA3bmZRZ0RCYWZ3dW5aOUNlZ1NTMU44M3pVcTNmMnZOMEROVi93RDNXcTNUNThqeE0xQzFPNTNqNVN1VFJFZE1BMExvQmE3dERIQ1o1bDE5amNlbFhyKzB2ZXFTbHVvTGpWMU9qeVFLM2JZbTMvemliQU9pMzUwMlRmMjdPM1M1RE9GdWE1TlpwOFhZcDU4VEN3RVg4QVNuQWF6czR0R21maE9Bamh3eGVnQ1l5RCtRaDFvU1diMk1KWjlqQ0s1RGMwUUZ1ZkNxSUVKYmVsVitVekFkSGEvT3FZZVBNRFplcEUveG5SNU1jV1FseTcvaWZIeWVlUFFSaG9rUGp3bmRTNXlLcjF2RnhVZGhHbVBuUXRmZGkxVTE3R042UzhZRlgzOHYyanVleEZRZmd0R0h4VkNOcmFlbVNtQlFzK3V4YVp0ZGRKVWQvVWQ4QndEbFJHVnN5ZTNpWUlVNDBMTWsxUkQ1RjZUT2lWeFZhdkc2M0tvdWkxRUNTTFRCMkczOE45L2NNelRHTVFLbys1Zkh2VkhuTzBSamlwMU5wU0R0cVVEUTFxb25kWGZTcDV5c1VhcStaTVpHWERTY1JadG9uV1BORXlIQnBpWG1ZU0RXMDNlMHNFVGF2NTV0RkJkRThqdUkvQmF3VkRJbzYwbVRZMkJoSmh2TEhaWHFPUFExZ1hzaHhGN3JXQ1ZHV2J4cngydlFITTZudnhmblB1T2ZCZDVYRlFiUWRzeGxVcFVIZDJ4ckljMW5mditLbUVuTEJFRCtYZEFSbGVMYUFsNzhhMDVGODFUdFFSWG9hazVySXpXemhOdDIrcEh5NExuWG5rQ1RadTIvbXhPV1ZuODQ3Tm4rUHhBOTUrWXBaQk9yek5YY3ZMWEM2RlVINlBKdklyYjVhZUIrV0hNa0FIenZBU3FZQ21VUDBQRVBOaEw0cldtTElvUW52dUovZCtsUG0yUzd1YXBmM29kMFB6dkxhdTNpc0s1cHJQV0dqUU4vOVFyL3lBZFR3WUREem4vd0FBQVAvL0FRQUEvLytBQXJYNmtpTUFBQT09IiB8IGJhc2U2NCAtZCB8IGd1bnppcCA+IC9vcHQvZmxhc2thcHAvYXBwLnB5CgojIFRoZSBVSSBpcyBhIHJlYWwgc3RhdGljIGZpbGUsIG5vdCBhIFB5dGhvbiBzdHJpbmcuIFNoaXBwaW5nIGl0IG5leHQgdG8KIyBhcHAucHkgbWVhbnMgRmxhc2sgY2FuIHNlcnZlIGl0IGZyb20gL29wdC9mbGFza2FwcC9zdGF0aWMvaW5kZXguaHRtbC4KbWtkaXIgLXAgL29wdC9mbGFza2FwcC9zdGF0aWMKcHJpbnRmICclcycgIkg0c0lBQUFBQUFBQS84UTdhWlBiTnBiZjUxZTgwTE9tdENQcTZpUGR1cksyMjZsNHluWmNkbWRxcDFJcEQwUStTVWlUQUJlQTFGSjZ1bXAveFA3Qy9TVmJBSGlBRktYdXR0ZTdsU28zQ2VBZGVQZDdZaWJmWGYzODZ2cnZIMTdEU2lYeDdFOFQvUWRpd3BaVEQ1bW5GNUJFc3o4QlRCSlVCTUlWRVJMVjFQdmwrc2Znd2lzM0dFbHc2bTBvM3FaY0tBOUN6aFF5TmZWdWFhUlcwd2czTk1UQXZIU0FNcW9vaVFNWmtoaW5nMjdmSWxKVXhUaDd0NDRWRFQ3aWtuSUdQNzJBRjJrNjZka3RmVWlxblgwQ0dBbk9GZHlaWjRBZ21DOUg4S3kvR0h3L0pPTmlNU1FpR3NHekFRNHZUK2JsOHB5TENNVUlucDJjbkE3T3pzb05oVnMxZ21lTHdlSnNjVmt1SjJ1RkdzL2xLVG1aWDVUclM0SElSdkJzT0F6UHpyQmNGK1kwTGs1UFQwOGRxdkVhTmMzNXhYQnhYaTV6UWRoU2J5ek9Mckh2Y0ptdVJScnJEWEp4ZHJiNDNrRlBJcnFXSTdoSXQrV2lYSkdJMzQ2Z0Q2ZnBGczdUTFFTRGRBdGlPU2V0ZnNmODF6MXAyL1AzNXQ5L2hUdVk4MjBnNlIrVUxVZGdwUkxNK1hZTUNSRkx5a2JRSDBOS29zanM5OGNaNEp4SHUwTHlDODVVc0NBSmpYY2pDRWlheGhqSW5WU1lkT0JsVE5uTk94SitNdTgvY3FZNjRIL0NKVWY0NVkzZmdZOTh6aFh2Z0NSTUJoSUZYZVQzbVpQd1ppbjRta1VqMkJEUjB2cHQ1NXNoajduSTE3WEtpcDJFc21DRmRMbFNJeGowKzV0VnZoRlRodVZPOTl5VlExZWJLNkVNQmR4QlFyYldVRWR3MmUrbnJpaUFyQlYzNURFODFkc1doM1lVQXg5Um1jWmtONEpGak5zeC9MNldpaTUyUWVZUkk1QXBDVEdZbzdwRlpHTWdNVjJ5Z0NwTTVBaENaQXBGVGpHWWM2VjRrdFBKeUJhcmczTzlXdWdzVzB5M0lIbE1vMXhvWnJ0ZGNEbUFPNnN3U2Y5QUxZZ3pnY25ZTHQxbTBqbnZGNHJ1Q3VPSXdaeEVTeXcwWGdoQUc5cGc2TENSRytibDVhVmVkU2oxdTk4ZklxVVZHQ2hCbUZ4d2tZeGduYVlvUWlMeGlDM0VhMnlQY3p1NFhWR0ZGWVV1QlkxY1hlajNzZmszVUppa01WRVloRHhlSjB5T1FHQ0tSTFcwY29NRlZSMXRSQW5adG9ZWC9YVGJnY0ZDdE50aldKSTBsM21qZW5KVElpSXFCTFhQdU41dTUrSTZvcTZhUE8ydWZTdHN2YlREdmxYQnRvZ0I5cng5YTFkTlhmTzNPcW1hUWI5N2NWQTdGVjh6Y2JDOUp3RnJBNGYxQ0RFcWhTTFF0bThqU2JkL3BzbGxURWxGMUZvR2d0L3VPMUNqZzFobERCdVVjZUhvSWtNYjZUUUJtVThQakt6S0VORmd2R2Y5ZnhrYjRvRmNDY3B1bk1Ebm9PeXVrTVJxdGRNeGRFL05KaSswcXpycFExOXpWenV4ajNmTmptRVdHQjNGYS9mM3NkNFN3U2hiTnVLMENlZ28ydUpJRlhOTTVoZ2ZzcVhxMFEySjE1Z2Z6ZE5Gd2hrM0FYSGNqS0xSK0lyUWxNWTBKTFhZVkZnUFpTYmtQMlJFNTA1b3pRSmFrMDNZZ09abXZJZkNtdXQwRlZhN1ZBYlpRazBiSmxXZlhYWUdKLzNPOFBTODArOE8yelVaWklHdkVTL2o2aGppazlQTzRQTDd6dVZwRTk2YU9Rb2tFV2Z4THBnVFp0SmlYYnFNTXp3bTFvdUtXTFduNXZtcXp0Ync5S3d6T0x2b0RBYWRmbmR3VmtTM1F5SFNNZFlqSWJKNnV3S21IcmZPYzZVMjM3dTdvWkxPWTl5UFN2WHpOT1NzRERMRFNwQ3hiODBCUlVmS2Zlem1iRVFGaG9weU5nS2JxaXBoTDJOQXd3ZGFudWtUc1p5WFNJNDZjY1d1ejhyS1FBZDdJcEFVcGxIRVZ4MDlhMlhZbmpFOG5BRXJWbkJJeWMxRjRwSHlzQko4S0Z1aG9PcEE2QkZvVnpZb0ZBMUo3TnBKZnZuUmdvZHJDWGZBMTBwSG05d3ZNcTZiUExjZVl2dHdraGZwZTU1Zkl4WlJTZVl4NnNLRzYwU3FkcHJmc3pHRWF5RTFJUjBBU0J6elc0d0tBNWtydGwrM0dYKzBaVXV1aHdyakI4VGRKQ2RYc05XNklXTXE1ZFRHQlZNWlVHdUtKSTZoM3gzS2l2UE5GUXRTUVJNaW1sTmZVOUhYQUR0YThRMktFZU9xVllpc1hVUDRiSGgyZm9MelJ2QXZGWE1nTWVRc09zUjlWdmsxMk9iRDFXQVRFWHZOWmtIVjRLU05BSUZwbzc5Tml6STRkK3V1Q3IzVnNOWnpITzg0R0Zjb0EwVnMySzFFbGRLdFlwSktOQkhOUERVQ3ExV250cUJWMnBTVFRPRnFiam1DR0JlSElrSWpEYmhyTGxMMjQrYlRPclY5enI4R1hveGlJbFVRcm1nY05XS3o3dDhNYWczTlFoMnRWdnBuVmZLNVJWVzc2bE9iRHpUU1JhekQ0SXBHa2JZem80WnlHZU9ZcHBMS3NYVjEwenlZQ0hzclNGclF3U1JWdTBEWG1OcGNYRTNtbGxvV2R4ZUZ4by9WbFNnRUY0SGlSSmJUcFpUbmtXdEJ0OXJ0cTcyZnlCTDlhVFhSblpkUnRybU9yNDR6c29qMlFNbzczdVU5b1VTemVmaVBnTElJdDhiRkt0SFlFY1BoTW9nd21oQXJHQm5UQ044dzZIZFBKQ0FwbmZMZmJuQzNFQ1JCV1p5NWc0WGdTU1hBWnZuQmRvN21VVGZwLzk3U25xOTFBNHE3NXdlSHp2Zk40ZXdPTVNlUmJYcWNTSDQrem5OU2dCdGtTdGFzWCtCQ29Gd0ZKbk0yMXZxRmhzK0wrVWQyMVFRalNxRGxXUHU1dHZaMllVaVZVVlBGVW5JYzVmVGl3TGhpc0JETzJXcTRMTlF6ajNsNFV6cFpzQjFsdzZ2N1FzZVRYalpNbmZUc2xIY3k1OUhPVEZranVvRXdKbEpPdllKZnowNWRKM2JRTmN2b1QxYUQ1cEh0YWxBY2tTbGhPVHAzbnVRQmpmS1ZsMlpoOXRZcXJOdnRUbm9hTEtQWnk0bmFWNGU5V3NHZW83U0xMKzFheWNobXVRZW5DM2NQTmhSdlgvTHQxTk1GMmZBVWhxY2VMR2djVHoxdEdoNUlKZmdOVHIxd0xRUXk5VW83Ykw1cU5UMzFoZ1VoZ0lrdXVtR3JGMkUzOWM0OXlBLzF2YXd2bUhxRG9RZkNuSmxOZWhyQWdVK0pXa0UwOWQ0TituRCt0MU15aEtFcEZnY3dESWFyeWpzTU53YURCaW11MnBPYlpVVUJzNDlJb2tCZkdSSWVJZnozZi80WDNBcXFVQUlSQ0VYUnd4bW9GWlZ3OVJHeVhyS3FpWWh1R3RTZ1RiV1VzMnMrUkVTdVhGWW5zeGVwUWF1akJud3lzNEZKYjNYaW5ISEF5OEdRZzZSbVV1V1F3MnJmVGsrdXVOSkNLVmsvREduNkgyLzJrNEY3SElnWlpyamsvbVlXWnE5V0dON3NHN0FqdXYrdFcwYnpwOS93aWlneUp4S2ZmTWRvL245MXY0elROMHdxd3NLbmMwb3p3SXpmNENpWHJqVS9hTFlmczhtS0VjSFhXV3hsYkpPSExMT1VoY0ZmMkEzanQreWJpdGpHNnljTE9HUFVRajhrNEsvbDhZc05OdVB5YXY2dE9YeXJxOFRNSkw2TVJ3T00wYmRtdEF6LzczajB4UUw5bUtYTlIzQTdYeXZGQzR5Nm1LcjJ5RTZaNVFGbllVekRtNm0zUUJXdVBqcVNhYlUxNytZb3ZPZTNrNTdGVzNOaE9KS2JLcjVjRWFMYnBsYThmVGg3SlZCM0ZPKzV3a2x2Tld3Z0J6QXh3enN0SFYyRS9jaEY0alZycXh6U1ZiVmxCMjhMTGl5R1Y3WmI4bWJadzZSbkRsUkFpckZiVGpZSGdqUW1JYTU0SEtHWWVxOTFlUXM3dmhhZ0Q1bUtWSGVoZmZNVFBna1ZDdG4yZEZjV0kxdnF3a1J2Nm5TU0UzaFFzV3FYNHRTVDYzbENsVmRYY3paTHNiWWp5UVpmS3ViTlBwRk5MdEs2RnJXSXZvRWFOVEhwS3ZEckROT2djeXp5aURWcVhabWlQS1BqMU9sZW9UeDViZDRkNWxUK3dVVzVJdHhYY3dSTTRaNTlYS0ZiakhRNzltWnZyaWE5c2dJc0RwZlcxTEJad3pTNHNLaXM5VWZ3WWc5cTBuUDUwYnNWZmlmS2ZCcFEzTzhsajNaZS9Ub1RGZW1XVjRlUHFYZFMySTdUeVJlTmdMRmVhYW9ORmMzMmlPY05TL2FxaFZreEl0ZWFYSk54ZWx1ckRMTndiZDR6QkNZY0ZsdnZVRXFpTS9Oci9WYXBpQjh3Snk4WDhmNlA1bzUxcldpRWhydzJyaXNxRXlxbGExek9OV1FvYUpxMUNpRm5Vc0dMRDI4K3Yzeng2VFZNd2ZkdER4K2pncnpGMGZFZXByQWdzY1N4OVNzaWR5eUV4Wm9aenpFbi95bzVhd21VWmF0cWtldDRBRk1ndDRScWxMS3JGMXJGdEVHSjhrTVFBSUZxTFppRitRSCsrdW5uOTkyVUNJa3RNK2lFRWR6ZDU0RDNFQklWcnFDRjdYMEVkMkNrUGdML3ArdnJEK0REWHd4cG01YWd4Skgxc3VaUGNSdTU0cmRXbG9sYzdsM0hqSFdtRVBGd25TQlQzU1dxMXpIcXg1ZTdOMUhMTHkzQkwwY3FSdzludHVHM2pXZ3liNE1wSkhKWlNNbE1VWXlKdktWU2RVa1V0ZnhzcUZLU2thaXVhWUo4clZxRlBYVGdvdC92VjM3Q0x5N3FHRTM1QTkxajd1VndJakRoRzl4alprK21xSzY0YXRHb0E5bVAwM1hCWW54RXFyU2NkV0ZzcWI4bmliWkszL21OWHF1NWxmLzIvUVA0MmFNUEkvQ0xIOFdQY0docWZzT2pLVndlRmdxTjZqb3pnQlVDTlZjeGFjQjJyWTdVcTE1Z0JTSlFGbjVqb0ZwK2o2UzBaeTljYWowL0h4RkZIRWR6UExJOFNSZlErazU3QXIrQjU4L2hPdzJUZmFKVHZrZFowZXo2RllCYUNYNExERy9CaExDV09XcU1Bdjc1ejBZL2MramVGMCtGbUgxbmJ1TjN3T1ZFNDF2YkRzYTk1a0hUZERIVkZYSUk3OWpsU0p1bVg3VDlmZ2RLRVJuNExHNU1wMVB3eFpveHlwWXVZK1dkbkY0K3YxTUdlK0JPT1hIVGplY2d1UUlzd1pBemhxSENxSmxrMWxydndSNG1tQUZXT3QwY1BGODA0RUVKMkJ4dG0wUm4wc1NSR3pic053clBOMmIyMEowYlRoWFIyLytSMEJnalVOejZEMWhWakl5WllqZXhZYmZkbUF5YXZMYmFWWHlSNythTmU2aHhmTFVMdDcvT0tTMU4rL1hMa1lUbVRoWmNsdTAzSXczZVJ1Vm56ZnZuL0ZPU0g4RFhiUjlrOGpQaCtJT3Q3LzA2dWtwb3IzNmdZNkw3SVFMbEp6RUd2Zk1sUzdNRlZhWVFEZUVuT0FwMk5XOTB0K05BV1orZVE0YjI5VFBSbFk3VzRCVlIyS3B0dGJ1S3YrVWhpZkdURXBRdFc3b0dlb0JPM21LWHR5TFJaNzN3MmN4dGZ3RC83eWlObE41empjaXBuU3IxWGhPd0RraEtySEhmaU14WFBrZXR5QjJwNzV0KzF1TWRRNUVkMlljdGV0b2p3RTZyVzdtMGRpZjM0dFdrbDMzRjgxRGhaZlJndWVzV2cvQzZwTW9QTVI1MXhtbkh0UzgwVE45RHdoaFhFTnBKZzJsMGdETm44TzU0MXoxZ0xQSDQzUTZVY2dldmx6VUV4KzkzK0ZEdGdvK2FPUGo3SlVWelpucGtOS3VGcnl5Yk5DYVRmSHhybkJNV0pyVjhjU3JKNWdEMTNzTDB2ZzhZc1dtSlM5MFltQzdWcXZ6cCt0MWJmWW12YjVIOTV1N3NlRzR6YVB6SFpxcEg1U1pyMDI3eitMdE9pSFVhOWdKMkVGVXJXcjljT3U5NVJuNkhxZ3ZaT0k4ekJETG5HL3l1UVZoUTlKOU5oZTgrSzVidGhLUXRZL0RUR2Z6aitOd21tdjM1VGgvdDB1amUwSy92dTdPaS9Oc0piL2JuTzVRaFNmRW5sY1NHVkRmYmFqZGowVlR5ZkdTUDIybE9ZejdhUTFHZHNmeWozZjJkVTlieUh5b2x2MXhUK1h5azhrbUcrVHJDbTVVVllNeEo3cTZsTUVyUGhiK0EzNmpTeG5KU0k3UHFlMVFFS0h6ZklTMlZLSytmVFMweW1lb3Q4MlV1Q2JIVisvWDVaT2I1di9XV0haRGFSbHAzL25OLzVEOG5TVHIyTy81RVA4ZEtQODcwNDlJOGV2cnhQOVpjdjNpK04vS2ZQenU1SFB2M3Y4cmYydFgrOTJpcytaR0x4Ry9ycFBkNmcwenBMSUVNUmN1M1UxdS9rd1UzcmNycHJMZ09kbE5odm95NHdnVlp4ODYwNTFpMmRTVDlhaSt6alV4MVVpWkFOODVVZmU2K0VsTERzalI5VkdYUU5RMThWd21hVkxuK0x2Y1p1S3R3bXVIUGN2RWN3WmltM3g3bmJPV0NMa3FsSnhZNTg4TTFoZDZxSmJCUFpHTi9YZldMR3VmcE1ieFRpYUVKcWhYWHZ2UGg1MC9YZnNmWnNSOVZ5QkhjUVM2STRIcVhvajhDbjVRLzB2ZDAwUGJoM2dYVjNqNnlBejVwcko0dWRxMjdRbDMzN1RLQy9qOTNTVSt4RzJlQWF2emVTZlVQTk5KTlVhWmkvZ2ZDREN3b0kzSHNhcmhtTUs2N2pTdUg5azNIL3JqaTE0Sll1M25vU3hsMUI0ZFdIUjhFVDZqRUxvbmoxcStWV1ZlbnFZbnVWR1QwbXp2SmZLUHJ3UTJKVzYxS2JJSHFCSzBtN0NyMjRoNGRPT203VTFEengvSS90aDh5WlRQeFNjLytJakRwbWYrZjlYOEFBQUQvL3dFQUFQLy9CM2hHQXQ4NkFBQT0iIHwgYmFzZTY0IC1kIHwgZ3VuemlwID4gL29wdC9mbGFza2FwcC9zdGF0aWMvaW5kZXguaHRtbAoKY2hvd24gLVIgZWMyLXVzZXI6ZWMyLXVzZXIgL29wdC9mbGFza2FwcAoKY2F0ID4gL2V0Yy9zeXN0ZW1kL3N5c3RlbS9mbGFza2FwcC5zZXJ2aWNlIDw8U1ZDX0VPRgpbVW5pdF0KRGVzY3JpcHRpb249Rmxhc2sgSEEgQXBwbGljYXRpb24KQWZ0ZXI9bmV0d29yay50YXJnZXQKCltTZXJ2aWNlXQpVc2VyPWVjMi11c2VyCldvcmtpbmdEaXJlY3Rvcnk9L29wdC9mbGFza2FwcApFbnZpcm9ubWVudD1BUFBfUkVHSU9OPWFwLXNvdXRoLTEKRW52aXJvbm1lbnQ9REJfSE9TVD1oYS1wcmltYXJ5LXBvc3RncmVzLmNoeWNjNm1peW41bi5hcC1zb3V0aC0xLnJkcy5hbWF6b25hd3MuY29tCkVudmlyb25tZW50PURCX05BTUU9aGFhcHAKRW52aXJvbm1lbnQ9REJfVVNFUj1oYWFkbWluCkVudmlyb25tZW50PURCX1BPUlQ9NTQzMgpFbnZpcm9ubWVudD1EQl9QQVNTV09SRF9QQVJBTUVURVI9L211bHRpLXJlZ2lvbi1oYS9kYXRhYmFzZS9wYXNzd29yZApFbnZpcm9ubWVudD1TU01fUkVHSU9OPWFwLXNvdXRoLTEKRW52aXJvbm1lbnQ9REJfUkVBRF9PTkxZPWZhbHNlCkVudmlyb25tZW50PURSX0FDVElWQVRJT05fUEFSQU1FVEVSPQoKRXhlY1N0YXJ0PS9vcHQvZmxhc2thcHAvdmVudi9iaW4vcHl0aG9uIC9vcHQvZmxhc2thcHAvYXBwLnB5ClJlc3RhcnQ9YWx3YXlzClJlc3RhcnRTZWM9NQoKW0luc3RhbGxdCldhbnRlZEJ5PW11bHRpLXVzZXIudGFyZ2V0ClNWQ19FT0YKCnN5c3RlbWN0bCBkYWVtb24tcmVsb2FkCnN5c3RlbWN0bCBlbmFibGUgZmxhc2thcHAKc3lzdGVtY3RsIHN0YXJ0IGZsYXNrYXBwCg==" -> (known after apply)
+        # (16 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+Plan: 1 to add, 1 to change, 0 to destroy.
+
+Changes to Outputs:
+  + failback_replica_endpoint   = (known after apply)
+  + failback_replica_identifier = "ha-primary-postgres-failback"
+  ~ mumbai_active_db_endpoint   = "ha-primary-postgres.chycc6miyn5n.ap-south-1.rds.amazonaws.com" -> (known after apply)
+aws_db_instance.failback_replica[0]: Creating...
+aws_db_instance.failback_replica[0]: Still creating... [00m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [00m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [00m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [00m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [00m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [01m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [01m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [01m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [01m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [01m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [01m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [02m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [02m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [02m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [02m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [02m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [02m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [03m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [03m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [03m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [03m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [03m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [03m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [04m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [04m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [04m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [04m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [04m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [04m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [05m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [05m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [05m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [05m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [05m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [05m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [06m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [06m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [06m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [06m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [06m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [06m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [07m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [07m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [07m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [07m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [07m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [07m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [08m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [08m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [08m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [08m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [08m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [08m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [09m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [09m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [09m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [09m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [09m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [09m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [10m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [10m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [10m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [10m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [10m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [10m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [11m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [11m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [11m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [11m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [11m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [11m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [12m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [12m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [12m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [12m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [12m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [12m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [13m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [13m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [13m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [13m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [13m40s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [13m50s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [14m00s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [14m10s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [14m20s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [14m30s elapsed]
+aws_db_instance.failback_replica[0]: Still creating... [14m40s elapsed]
+aws_db_instance.failback_replica[0]: Creation complete after 14m48s [id=db-MXHRHXISQ6LKTHNBK2R444EMJE]
+module.primary_application.aws_launch_template.app: Modifying... [id=lt-029dd0f0024e86f16]
+module.primary_application.aws_launch_template.app: Modifications complete after 6s [id=lt-029dd0f0024e86f16]
+
+Warning: "allocated_storage" was ignored for DB Instance (ha-primary-postgres-failback) because a replica inherits the primary's allocated_storage and cannot be changed at creation.
+
+  with aws_db_instance.failback_replica[0],
+  on database.tf line 99, in resource "aws_db_instance" "failback_replica":
+  99: resource "aws_db_instance" "failback_replica" {
+
+
+Apply complete! Resources: 1 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+aws_account_id = "786778375183"
+deployment_region = "ap-south-1"
+dr_alb_dns_name = "ha-dr-alb-178599473.ap-southeast-1.elb.amazonaws.com"
+dr_alb_zone_id = "Z1LMS91P8CMLE5"
+dr_alert_topic_arn = "arn:aws:sns:ap-southeast-1:786778375183:ha-dr-alerts"
+dr_autoscaling_group = "ha-dr-asg"
+dr_db_endpoint = "ha-dr-postgres.cpuwa48akryn.ap-southeast-1.rds.amazonaws.com"
+dr_db_identifier = "ha-dr-postgres"
+dr_nat_gateway = "nat-03b8b776a0cc8e3bb"
+dr_private_subnets = [
+  "subnet-0428235b97251c3f0",
+  "subnet-0a7aad8072c4807d0",
+]
+dr_public_subnets = [
+  "subnet-05032306826141c10",
+  "subnet-0ec81f276bfc3b310",
+]
+dr_target_group_arn = "arn:aws:elasticloadbalancing:ap-southeast-1:786778375183:targetgroup/ha-dr-tg/011a6a2180d5030b"
+dr_vpc_id = "vpc-04c611269caea959b"
+failback_replica_endpoint = "ha-primary-postgres-failback.chycc6miyn5n.ap-south-1.rds.amazonaws.com"
+failback_replica_identifier = "ha-primary-postgres-failback"
+mumbai_active_db_endpoint = "ha-primary-postgres-failback.chycc6miyn5n.ap-south-1.rds.amazonaws.com"
+primary_alb_dns_name = "ha-primary-alb-1564620320.ap-south-1.elb.amazonaws.com"
+primary_alb_zone_id = "ZP97RAFLXTNZK"
+primary_alert_topic_arn = "arn:aws:sns:ap-south-1:786778375183:ha-primary-alerts"
+primary_autoscaling_group = "ha-primary-asg"
+primary_db_endpoint = "ha-primary-postgres.chycc6miyn5n.ap-south-1.rds.amazonaws.com"
+primary_db_identifier = "ha-primary-postgres"
+primary_db_port = 5432
+primary_nat_gateway = "nat-02087e417397f163a"
+primary_private_subnets = [
+  "subnet-04a178440b964c2cc",
+  "subnet-0fe2ac4fbea85c852",
+]
+primary_public_subnets = [
+  "subnet-0229c67a75d63e8db",
+  "subnet-0b0dadba51eb4c803",
+]
+primary_target_group_arn = "arn:aws:elasticloadbalancing:ap-south-1:786778375183:targetgroup/ha-primary-tg/7a11dba2b60dd965"
+primary_vpc_id = "vpc-032f19ce6375375bc"

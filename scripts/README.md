@@ -66,6 +66,26 @@ Route 53 traffic or fails back. See
 schemas, exit codes, and failure behavior. The manual steps below remain useful
 for inspecting or running individual stages.
 
+## Automated failback drill
+
+After a completed failover to active, promoted Singapore on the same disposable
+stack, run the controlled failback workflow:
+
+```bash
+export DRILL_DATE="$(date -u +%Y%m%d)"
+./scripts/drills/run_failback_drill.sh --approve "FAILBACK-${DRILL_DATE}"
+```
+
+It requires the exact approval token, refuses to overwrite
+`results/drills/YYYYMMDD-failback/`, creates a new Mumbai replica from
+Singapore, verifies read-only and write-blocked behavior, reconciles full note
+content and checksums before and after promotion, fences and stops Singapore,
+promotes Mumbai, sets DR activation to `false`, proves a canary write, and
+generates `final-state.json` and `report.json`. It never switches Route 53
+traffic or reuses the old Mumbai database. See
+[`drills/README.md`](drills/README.md) and
+[`../docs/RUNBOOK.md`](../docs/RUNBOOK.md) for full details.
+
 ## 2. Run read-only preflight checks
 
 Before inserting any records, run the drill preflight against the deployed stack:
@@ -155,10 +175,10 @@ in [`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
   were removed because they were superseded by the API-based Python scripts.
 - `scripts/dr/` contains the controlled failover scripts; see its
   [`README.md`](dr/README.md).
-- `scripts/drills/` contains the automated planned-failover and
-  abrupt-failure simulation workflows (days 1-6 implemented and live-verified
-  on 2026-12-29 and 2026-12-30: preflight, reliable writer, orchestrators,
-  replica inspection, metrics collector, and report generator); see its
+- `scripts/drills/` contains the automated planned-failover, abrupt-failure
+  simulation, and controlled failback workflows (days 1-7 implemented:
+  preflight, reliable writer, orchestrators, replica inspection, full-content
+  reconciliation, metrics collectors, and report generators); see its
   [`README.md`](drills/README.md), the
   [`2026-12-29 planned evidence`](../results/drills/20261229/), and the
   [`2026-12-30 abrupt evidence`](../results/drills/20261230-abrupt/).

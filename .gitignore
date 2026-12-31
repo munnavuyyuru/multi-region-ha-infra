@@ -39,6 +39,8 @@ graphify-out/
 PLAN.MD
 stop-continuous
 *.tmp
+/*.log
+/failback-plan-*.txt
 
 # Archived historical drill material kept local only
 docs/archive/

@@ -2,6 +2,11 @@ data "aws_caller_identity" "current" {}
 
 data "aws_region" "current" {}
 
+locals {
+  # After a failback, the new Mumbai database becomes the application target.
+  mumbai_application_db_host = var.failback_replica_enabled ? aws_db_instance.failback_replica[0].address : aws_db_instance.primary.address
+}
+
 # Mumbai primary network
 module "primary_network" {
   source = "./modules/networking"
@@ -53,9 +58,9 @@ module "primary_application" {
   private_subnet_ids = module.primary_network.private_subnet_ids
 
   # Two instances across two AZs for primary-region availability
-  desired_capacity = 2
+  desired_capacity = var.primary_desired_capacity
 
-  db_host               = aws_db_instance.primary.address
+  db_host               = local.mumbai_application_db_host
   db_username           = var.db_username
   db_name               = "haapp"
   db_port               = 5432

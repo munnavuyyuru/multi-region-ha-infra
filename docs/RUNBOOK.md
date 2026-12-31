@@ -21,8 +21,9 @@ manual scripts. It is not a fully automated failover system.
   attached to the serving records, so DNS never changes automatically. Traffic
   moves only when an operator runs `scripts/dr/switch_traffic.sh` with an
   approval token.
-- Failback is never automatic. See [`scripts/dr/README.md`](../scripts/dr/README.md)
-  for the failback constraints.
+- Failback is never automatic. It creates a new Mumbai database from promoted
+  Singapore instead of reusing the old Mumbai database. See the Failback
+  section below and [`scripts/dr/README.md`](../scripts/dr/README.md).
 
 ## Prerequisites
 
@@ -207,18 +208,61 @@ measured loss applies only to that run and does not bound worst-case RPO.
 
 ## Failback
 
-There is no automatic failback. `switch_traffic.sh --to mumbai` refuses unless
-Mumbai reports `is_read_replica: false` and `read_only_mode: false`. The
-supported outline is:
+Failback is never automatic and never reuses the old Mumbai database. Start
+from active, promoted Singapore on a disposable lab stack with the old Mumbai
+ASG fenced and the old Mumbai database stopped. `switch_traffic.sh --to mumbai`
+refuses unless Mumbai reports `is_read_replica: false` and
+`read_only_mode: false`.
 
-1. Keep Mumbai fenced.
-2. Create a **new** Mumbai database as a cross-region read replica of promoted
-   Singapore (the old identifier still holds the diverged dataset).
-3. Wait for replication lag to reach zero; compare row counts/checksums.
-4. Reconcile anything written during the outage window.
-5. Fence Singapore, promote the new Mumbai replica, and set the DR activation
-   parameter back to `false`.
-6. Only then switch traffic back with `--to mumbai --approve SWITCH-TO-MUMBAI`.
+The supported automated procedure is:
+
+```bash
+export DRILL_DATE="$(date -u +%Y%m%d)"
+./scripts/drills/run_failback_drill.sh --approve "FAILBACK-${DRILL_DATE}"
+```
+
+What it does, behind the explicit `FAILBACK-YYYYMMDD` approval token:
+
+1. Runs read-only `failback_preflight.py` checks against active Singapore and
+   the fenced old Mumbai resources.
+2. Starts continuous writes against Singapore and creates a **new** Mumbai
+   database (`ha-primary-postgres-failback`) as a cross-region replica of
+   promoted Singapore. The old `ha-primary-postgres` database stays stopped
+   and is never reused.
+3. Scales the Mumbai application against the replacement replica while it is
+   still read-only and confirms `POST /api/notes` is rejected with `503`.
+4. Stops the writer and compares the complete notes table (note IDs, content,
+   normalized `created_at`, and SHA-256 checksum) plus every acknowledged writer
+   note ID. It retries while replication catches up and refuses to promote on a
+   mismatch or on row counts alone.
+5. Inspects the replacement replica, fences Singapore (ASG `0`, database stop
+   attempted and retried after promotion), promotes the replacement Mumbai
+   replica, stops the Singapore database, and sets
+   `/multi-region-ha/dr/active` to `false`.
+6. Waits for Mumbai `/health` and `/api/replica-check` to report a writable
+   database, reconciles the promoted database against the pre-fence Singapore
+   snapshot, and creates/reads back a `failback-canary-*` note.
+7. Writes evidence to `results/drills/YYYYMMDD-failback/` including
+   `report.json`. It never changes Route 53 traffic.
+
+Expected final state: replacement Mumbai RDS `available` with no replica
+source, old Mumbai RDS `stopped`, Mumbai ASG healthy and writable, Singapore
+RDS `stopped`, Singapore ASG `0`, and `/multi-region-ha/dr/active` `false`.
+
+Because cross-region replication is asynchronous, do not assume zero RPO for
+an unplanned event. In this controlled failback the writer is stopped and the
+full notes comparison must match before Singapore is fenced. The `/dr-ready`
+endpoint is a Singapore DR readiness check; primary-region readiness is
+verified through `/health`, `/api/replica-check`, and the canary write.
+
+Route 53 traffic switching remains a separate explicit-approval step. If
+Route 53 is enabled and verified, switch only after the failback report shows
+complete evidence, then run:
+
+```bash
+./scripts/dr/switch_traffic.sh --to mumbai --approve SWITCH-TO-MUMBAI --dry-run
+./scripts/dr/switch_traffic.sh --to mumbai --approve SWITCH-TO-MUMBAI
+```
 
 ## Teardown
 

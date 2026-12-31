@@ -1,0 +1,123 @@
+{
+  "drill_date": "20261231",
+  "generated_at_utc": "2026-12-31T07:42:17.998Z",
+  "mode": "planned_failover",
+  "test_conditions": {
+    "workflow": "automated planned-failover drill (scripts/drills/run_drill.sh)",
+    "mode": "planned_failover",
+    "primary_region": "ap-south-1",
+    "dr_region": "ap-southeast-1",
+    "primary_url": "http://ha-primary-alb-1564620320.ap-south-1.elb.amazonaws.com",
+    "dr_url": "http://ha-dr-alb-178599473.ap-southeast-1.elb.amazonaws.com",
+    "primary_asg": "ha-primary-asg",
+    "dr_asg": "ha-dr-asg",
+    "primary_db": "ha-primary-postgres",
+    "dr_db_id": "ha-dr-postgres",
+    "activation_parameter": "/multi-region-ha/dr/active",
+    "route53_traffic_switched": false,
+    "failback_performed": false,
+    "seed_run_ids": [
+      "RTO-RPO-SEED-20261231T072718Z-6ea66b73"
+    ],
+    "seed_manifest_rows": 25,
+    "seed_records_replicated_before_failover": 25,
+    "writer_base_url": "http://ha-primary-alb-1564620320.ap-south-1.elb.amazonaws.com",
+    "writer_duration_seconds": 1800,
+    "writer_end_reason": "stop_file",
+    "promotion_started_utc": "2026-12-31T07:27:48.952Z",
+    "promotion_ready_utc": "2026-12-31T07:32:52.717Z",
+    "first_dr_write_utc": "2026-12-31T07:41:52.000Z",
+    "canary_note_id": 34,
+    "canary_content": "failover-canary-20261231T074143Z",
+    "final_primary_asg_desired_capacity": 0,
+    "final_primary_db_status": "stopped",
+    "final_dr_db_status": "available",
+    "final_dr_db_replica_source": null,
+    "final_dr_activation_value": "true",
+    "final_dr_ready_http_status": 200,
+    "fence_method": "Mumbai application ASG scaled to 0; primary RDS stop was refused while the read replica was attached and was completed after promotion",
+    "primary_db_stop_deferred": true,
+    "abrupt_failure_simulated": false,
+    "fence_started_utc": "2026-12-31T07:27:31.757Z",
+    "notes": "Graceful planned failover using ALB DNS names directly. No Route 53 traffic switch, failback, or abrupt-failure simulation was performed."
+  },
+  "metrics": {
+    "rto_seconds": 860.243,
+    "rto_minutes": 14.34,
+    "rpo_seconds": 0,
+    "rpo_records_lost": 0,
+    "promotion_duration_seconds": 303.765,
+    "promotion_duration_minutes": 5.06,
+    "failed_requests_total": 409,
+    "failed_requests_by_status": {
+      "503": 409
+    },
+    "acknowledged_writes": 8,
+    "acknowledged_writes_replicated": 8,
+    "acknowledged_writes_lost": 0,
+    "never_accepted_writes": 409,
+    "replication_completeness_percent": 100.0,
+    "first_dr_write_utc": "2026-12-31T07:41:52.000Z",
+    "last_acknowledged_primary_write_utc": "2026-12-31T07:27:44.000Z",
+    "latest_recovered_acknowledged_write_utc": "2026-12-31T07:27:44.000Z",
+    "last_acknowledged_to_first_dr_write_seconds": 848.0,
+    "last_acknowledged_to_first_dr_write_minutes": 14.13,
+    "last_acknowledged_to_latest_recovered_write_seconds": 0.0,
+    "last_acknowledged_to_latest_recovered_write_minutes": 0.0,
+    "lost_acknowledged_note_ids": [],
+    "lost_acknowledged_sequences": []
+  },
+  "evidence_completeness": {
+    "complete": true,
+    "checks": [
+      {
+        "name": "seed_manifest_25_records",
+        "status": "pass",
+        "detail": "25 row(s) in seed-manifest.csv (expected 25)"
+      },
+      {
+        "name": "replication_verification_25_of_25",
+        "status": "pass",
+        "detail": "all_seed_records_replicated=True, replicated_records_found=25, expected_records=25 (expected true and 25/25)"
+      },
+      {
+        "name": "writer_log_start_and_end",
+        "status": "pass",
+        "detail": "start event present=True, end event present=True, requests=417"
+      },
+      {
+        "name": "events_required_markers",
+        "status": "pass",
+        "detail": "All required pre-report markers are present"
+      },
+      {
+        "name": "final_state_present",
+        "status": "pass",
+        "detail": "final-state.json is present"
+      }
+    ],
+    "missing": []
+  },
+  "timeline_utc": {
+    "drill_started": "2026-12-31T07:26:25.830Z",
+    "preflight_passed": "2026-12-31T07:27:17.785Z",
+    "baseline_seeded": "2026-12-31T07:27:28.557Z",
+    "replication_verified": "2026-12-31T07:27:30.011Z",
+    "writer_started": "2026-12-31T07:27:31.656Z",
+    "fence_started": "2026-12-31T07:27:31.757Z",
+    "primary_db_stop_deferred": "2026-12-31T07:27:44.183Z",
+    "primary_writes_rejected": "2026-12-31T07:27:48.757Z",
+    "promotion_started": "2026-12-31T07:27:48.952Z",
+    "promotion_ready": "2026-12-31T07:32:52.717Z",
+    "fence_rechecked": "2026-12-31T07:41:40.636Z",
+    "activation_started": "2026-12-31T07:41:40.798Z",
+    "activation_completed": "2026-12-31T07:41:54.776Z",
+    "writer_stopped": "2026-12-31T07:41:56.790Z",
+    "final_state_collected": "2026-12-31T07:42:17.350Z"
+  },
+  "caveats": [
+    "This was a graceful planned failover with controlled primary fencing. The zero acknowledged-write loss observed here does not prove zero RPO during an abrupt regional failure or outage; RDS cross-region replication is asynchronous.",
+    "No Route 53 traffic switch and no failback to Mumbai were performed; the drill used the Singapore ALB DNS name directly.",
+    "409 request(s) failed or were rejected with a status other than 201; these writes were never accepted by the primary and are excluded from acknowledged-write loss and RPO records."
+  ]
+}

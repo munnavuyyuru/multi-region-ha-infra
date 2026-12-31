@@ -1,0 +1,86 @@
+{
+  "collected_at_utc": "2026-12-31T07:42:16.771Z",
+  "primary_region": "ap-south-1",
+  "dr_region": "ap-southeast-1",
+  "mumbai": {
+    "region": "ap-south-1",
+    "asg_name": "ha-primary-asg",
+    "asg_desired_capacity": 0,
+    "asg_instances": [],
+    "db_identifier": "ha-primary-postgres",
+    "db_status": "stopped",
+    "db_replica_source": null
+  },
+  "singapore": {
+    "region": "ap-southeast-1",
+    "asg_name": "ha-dr-asg",
+    "asg_desired_capacity": 1,
+    "asg_instances": [
+      "i-06dd485ab665dc329"
+    ],
+    "db_identifier": "ha-dr-postgres",
+    "db_status": "available",
+    "db_replica_source": null,
+    "activation_parameter": "/multi-region-ha/dr/active",
+    "activation_value": "true",
+    "dr_ready_http_status": 200,
+    "dr_ready_body": {
+      "database": "writable",
+      "region": "ap-southeast-1",
+      "status": "ready"
+    },
+    "dr_ready_error": null,
+    "replica_check_http_status": 200,
+    "replica_check_body": {
+      "checked_at": "2026-12-31T07:42:15.119013+00:00",
+      "database": "haapp",
+      "is_read_replica": false,
+      "read_only_mode": false,
+      "region": "ap-southeast-1"
+    },
+    "replica_check_error": null,
+    "notes_http_status": 200,
+    "recovered_note_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "notes_error": null
+  },
+  "latest_failover_canary": {
+    "id": 34,
+    "content": "failover-canary-20261231T074143Z",
+    "created_at": "2026-12-31T07:41:52.000Z"
+  }
+}
